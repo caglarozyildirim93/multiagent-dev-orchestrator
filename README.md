@@ -72,7 +72,7 @@ Only independent tasks (no dependencies) are accepted. Each task receives its ow
 
 ## Experimental checkpoints
 
-Add `--checkpoint <private-directory>` to `run-tasks` to write local task-state snapshots before and after each task. Use `inspect-checkpoint <state.json> <tasks.json> [--config <path>]` to preview completed, uncertain and not-started tasks against the same committed HEAD and configuration. No automatic resume, replay or workspace restoration is performed. Keep checkpoint directories outside source control; task identifiers and a graph fingerprint remain in the records. Retain worktrees independently for manual recovery.
+Add `--checkpoint <private-directory>` to `run-tasks` to write local task-state snapshots before and after each task. Use `inspect-checkpoint <state.json> <tasks.json> [--config <path>]` to preview completed, uncertain and not-started tasks against the same committed HEAD and configuration. Use `plan-recovery <state.json> <tasks.json> [--config <path>] [--ack <task-id>]...` to preview a continuation graph that excludes completed tasks. Acknowledge each uncertain task only after manually reviewing its effects. Verify and preserve completed work separately: neither command restores files, binds an existing workspace, retains prior stdout or authorizes execution. No automatic resume, replay or workspace restoration is performed. Keep checkpoint directories outside source control; task identifiers and a graph fingerprint remain in the records. Retain worktrees independently for manual recovery.
 
 ## MCP policy preview
 
