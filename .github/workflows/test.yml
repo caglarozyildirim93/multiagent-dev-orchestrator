@@ -28,7 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - run: npm run test:pack
   macos:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_macos }}
     timeout-minutes: 15
@@ -38,4 +40,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - run: npm run test:pack
