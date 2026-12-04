@@ -111,6 +111,10 @@ Append `--restricted-env` as the final argument to `run-tasks` or `run-parallel`
 
 Run `npm start -- doctor` to inspect Node.js version, OS, architecture, Git and the four provider launchers on absolute PATH entries. This does not execute providers or check authentication. On Windows, batch/PowerShell-only launchers are reported as unsupported; use a trusted native launcher where available. A found file is not proof of executable compatibility. Paths may contain local usernames; review before sharing diagnostics.
 
+## Synthetic benchmarks
+
+Run `npm run benchmark -- 5 100` to measure planning, context construction and scheduler overhead locally. No AI provider is invoked. See [benchmark methodology](docs/benchmark.md). The results are not evidence of real token savings or AI throughput.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
