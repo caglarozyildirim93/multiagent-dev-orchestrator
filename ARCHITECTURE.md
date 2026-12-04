@@ -14,6 +14,8 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 
 - Provider availability: explicit in-memory exclusions with expiry and role-constrained selection; opt-in failover only on confirmed pre-launch ENOENT. Live quota detection and persistent availability remain future work.
 
+- MCP foundation: validated local server registry, exact tool allowlists, explicit approval policy and discovery-result filtering. Transport, invocation-bound consent and agent integration remain future work.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
