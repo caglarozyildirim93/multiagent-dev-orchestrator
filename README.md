@@ -1,2 +1,28 @@
-# multiagent-dev-orchestrator
-An open-source orchestration framework for Claude Code, Codex, Gemini CLI, and OpenCode, designed to coordinate AI coding agents and optimize token usage.
+# MultiAgent Dev Orchestrator
+
+An early-stage, open-source TypeScript CLI for routing software development tasks to Claude Code, Codex, Gemini CLI, or OpenCode through a common interface.
+
+## Why?
+
+Developers using multiple coding assistants need a simple, provider-independent way to route tasks and control the amount of reference context supplied to each agent.
+
+## Quick start
+
+Requires Node.js 22.6+ and, for execution, the selected provider's installed and authenticated CLI.
+
+```sh
+git clone https://github.com/caglarozyildirim93/multiagent-dev-orchestrator.git
+cd multiagent-dev-orchestrator
+npm test
+npm start -- claude "Review this project"
+```
+
+The default mode prints the proposed command without running it. Add `--execute` to invoke the agent. Optionally add `--context path/to/file` to include up to 4,000 characters of reference context.
+
+## Safety and limitations
+
+Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Multi-agent pipelines are planned, not implemented.
+
+## Status
+
+Early prototype (0.1.0). See [roadmap](ROADMAP.md). Contributions and feedback are welcome.
