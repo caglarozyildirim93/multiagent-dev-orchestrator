@@ -9,6 +9,26 @@
   "scripts": {
     "start": "node --experimental-strip-types src/cli.ts",
     "test": "node --experimental-strip-types --test test/core.test.ts test/options.test.ts test/config.test.ts test/tasks.test.ts test/executor.test.ts test/workspace.test.ts test/process.test.ts test/pipeline.test.ts test/context.test.ts test/memory.test.ts test/file-context.test.ts test/availability.test.ts test/quality.test.ts test/parallel.test.ts test/checkpoint.test.ts test/mcp-policy.test.ts test/vscode-preview.test.cjs test/dashboard.test.ts test/provider-sdk.test.ts test/workflow.test.ts test/usage.test.ts test/security.test.ts test/doctor.test.ts test/benchmark.test.ts",
-    "benchmark": "node --experimental-strip-types src/cli.ts benchmark"
+    "benchmark": "node --experimental-strip-types src/cli.ts benchmark",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test:pack": "npm run build && node scripts/pack-smoke.cjs"
+  },
+  "description": "Local multi-agent development orchestration CLI (experimental)",
+  "license": "MIT",
+  "bin": {
+    "orchestrator": "bin/orchestrator.cjs"
+  },
+  "files": [
+    "dist/*.js",
+    "bin/orchestrator.cjs",
+    "docs/**/*.md",
+    "*.example.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "devDependencies": {
+    "typescript": "5.8.3"
   }
 }
