@@ -107,6 +107,10 @@ The workflow builder substitutes explicitly declared string parameters into goal
 
 Append `--restricted-env` as the final argument to `run-tasks` or `run-parallel` to launch providers with a reduced environment. The default remains inherited environment for compatibility. Restricted mode excludes API keys, arbitrary secrets, and common injection variables; it retains operating-system paths and home directories. Library callers may explicitly request selected provider API-key forwarding. Git subprocesses and single-agent commands do not use the restricted environment yet. No filesystem or network sandbox is provided; local authentication files may remain accessible. Timeouts bound direct-child termination and output-pipe waiting; detached descendants may survive. See ADR 0005.
 
+## Installation diagnostics
+
+Run `npm start -- doctor` to inspect Node.js version, OS, architecture, Git and the four provider launchers on absolute PATH entries. This does not execute providers or check authentication. On Windows, batch/PowerShell-only launchers are reported as unsupported; use a trusted native launcher where available. A found file is not proof of executable compatibility. Paths may contain local usernames; review before sharing diagnostics.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
