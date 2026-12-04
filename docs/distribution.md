@@ -1,17 +1,19 @@
 # Local package distribution (experimental)
 
-Requires Node.js 22.6+. From a trusted checkout of the development branch:
+Requires Node.js 22.6+ and npm. From a trusted development branch checkout:
 
 ```sh
+npm install --ignore-scripts --no-audit --no-fund
 npm test
+npm run test:pack
 npm pack --dry-run
 npm pack
 ```
 
-Inspect the listed contents before creating or sharing the tarball. The package includes the CLI entry point, source, documentation and selected examples. The package remains private to prevent accidental npm publication. No registry release has been made.
+The TypeScript 5.8.3 development compiler emits JavaScript into dist using relative import extension rewriting. The build uses noCheck (transpilation, not type checking). No runtime dependencies are required. npm pack runs the build; the files allowlist includes compiled JavaScript, CLI wrapper, selected examples and documentation. Inspect the contents before sharing. Never publish private run records.
 
-Install the locally generated tarball in a disposable directory using npm install with its exact local path, then run the installed binary with npx --no-install orchestrator doctor. Preview is the default. Provider execution requires explicit approval and separately installed authenticated provider tools.
+Install the generated tarball in a disposable directory with npm install --offline --ignore-scripts --no-audit --no-fund <absolute-path-to-tarball>, then run the locally installed binary with npm exec --offline -- orchestrator doctor. Preview is default. Provider execution needs explicit approval and separately installed authenticated provider CLIs.
 
-The npm CLI wrapper uses Node's own executable and separate arguments without shell interpolation. Windows-generated npm shims and real provider launchers still require compatibility verification. A tarball can be installed locally despite private package metadata; this is not a security boundary.
+The package remains private. No npm registry release or publisher claim has been made. The pack smoke test installs into a temporary directory and checks the compiled entry point, preview and doctor without AI calls. It checks the generated Windows shim exists but does not invoke it; Unix shims are executed. Live provider compatibility and registry distribution remain pending.
 
-Release requires reviewed security and compatibility evidence, an intentional version and publisher decision, and explicit publication approval.
+A development dependency lockfile and full type checking remain follow-up work. Release requires reviewed security and compatibility evidence, an intentional version and publisher decision, and explicit publication approval.
