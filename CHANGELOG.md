@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add asynchronous process runner with bounded output, direct-child timeout and cancellation, and local Node subprocess tests. No provider credentials required.
 - Add local Git worktree manager and disposable-repository isolation tests; preserve dirty worktrees for review.
 - Add dependency-aware execution scheduler with bounded concurrency, blocked dependents and cooperative cancellation; fake-runner tests only.
 - Add strict JSON configuration, role-based routing and dependency graph preview with cycle detection.
