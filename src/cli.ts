@@ -1,7 +1,8 @@
 import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
 import type { Agent } from './core.ts';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dashboardHtml } from './dashboard.ts';
 import {parseMcpServers} from './mcp-policy.ts';
 import {inspectCheckpoint} from './checkpoint.ts';
 import { saveRunMetadata } from './memory.ts';
@@ -15,7 +16,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const argv=process.argv.slice(2);
- if(argv[0]==='preview-mcp'){
+ if(argv[0]==='dashboard'){
+  if(argv.length!==3||!argv[1]||!argv[2])throw new Error('Usage: dashboard <run-record-directory> <new-output.html>');
+  writeFileSync(argv[2],dashboardHtml(argv[1]),{flag:'wx',mode:0o600});
+  console.log('Local dashboard written');
+ } else if(argv[0]==='preview-mcp'){
   if(argv.length!==2||!argv[1])throw new Error('Usage: preview-mcp <mcp.json>');
   const servers=parseMcpServers(JSON.parse(readFileSync(argv[1],'utf8')));
   console.log(JSON.stringify({mode:'policy-preview',servers:servers.map(s=>({id:s.id,allowedTools:s.allowedTools})),execution:false},null,2));
