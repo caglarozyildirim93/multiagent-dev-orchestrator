@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add synthetic local planner, context and scheduler benchmarks with bounded sample counts, reproducible inputs and methodology documentation.
 - Add non-executing installation diagnostics with Windows wrapper detection and platform tests.
 - Add explicit provider authorization and opt-in reduced child environments for sequential and parallel runs; bound output-pipe waiting after cancellation or timeout. No sandbox or guaranteed descendant termination.
 - Add reusable workflow templates, graph validation and exclusive task-file export.
