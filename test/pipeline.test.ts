@@ -36,3 +36,34 @@ test('sequential tasks share dedicated workspace and bounded handoff',async()=>{
   rmSync(repo,{recursive:true,force:true});
  }
 });
+
+test('opt-in failover only after missing executable and records actual provider',async()=>{
+ const repo=mkdtempSync(join(tmpdir(),'failover-test-'));
+ const git=(args:string[])=>execFileSync('git',args,{cwd:repo,stdio:'pipe'});
+ const workspaces:string[]=[];
+ try{
+  git(['init']);git(['config','user.name','Test']);git(['config','user.email','test@example.invalid']);
+  writeFileSync(join(repo,'sample.txt'),'base');git(['add','.']);git(['commit','-m','base']);
+  const config=parseConfig({providers:['claude','codex']});
+  for(const allowFailover of [false,true]){
+   const calls:string[]=[];
+   const result=await runPipeline([task('a')],config,repo,{execute:true,allowFailover,processRunner:async(cmd,_args,o):Promise<ProcessResult>=>{
+    if(!workspaces.includes(o.cwd))workspaces.push(o.cwd);
+    calls.push(cmd);
+    return {status:cmd==='claude'?'spawn_error':'succeeded',launchErrorCode:cmd==='claude'?'ENOENT':undefined,exitCode:cmd==='claude'?null:0,stdout:'',stderr:'',durationMs:1};
+   }});
+   assert.deepEqual(calls,allowFailover?['claude','codex']:['claude']);
+   assert.equal(result.tasks[0].status,allowFailover?'succeeded':'failed');
+   assert.equal(result.tasks[0].provider,allowFailover?'codex':'claude');
+  }
+  const calls:string[]=[];
+  const failed=await runPipeline([task('a')],config,repo,{execute:true,allowFailover:true,processRunner:async(cmd,_args,o):Promise<ProcessResult>=>{
+   workspaces.push(o.cwd);calls.push(cmd);
+   return {status:'failed',exitCode:1,stdout:'',stderr:'quota exceeded',durationMs:1};
+  }});
+  assert.deepEqual(calls,['claude']);assert.equal(failed.tasks[0].status,'failed');
+ }finally{
+  for(const w of workspaces){git(['worktree','remove','--force','--',w]);rmSync(join(w,'..'),{recursive:true,force:true});}
+  rmSync(repo,{recursive:true,force:true});
+ }
+});
