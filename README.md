@@ -47,6 +47,12 @@ npm start -- run-tasks tasks.example.json --execute --config orchestrator.exampl
 
 One dedicated detached Git worktree is created from committed HEAD for the entire run. Tasks run sequentially, so later tasks can see earlier file changes. Successful dependency stdout is passed as bounded, untrusted reference context to downstream providers; review tasks and avoid secrets. No automatic merge or cleanup occurs. Inspect the workspace path in the result before manually removing it. Uncommitted source changes are not included. Provider launchers, descendant termination and live credentials remain unverified; worktrees are not security sandboxes. This feature can consume provider subscription/API usage.
 
+## Context preview and local run records
+
+`npm start -- preview-context "Review payment" 4000` previews a bounded selection of tracked source files ranked by filename overlap. It does not invoke an AI provider. Common sensitive paths, symlinks, large files and duplicate redacted contents are excluded. Review the output before sharing: masking is incomplete, and tracked files can still contain confidential data. File selection is not automatically injected into the pipeline yet.
+
+Add `--record <directory>` to run-tasks to save versioned task and process metadata locally after a run. Choose a directory outside the repository; never commit private run records. No raw prompts, outputs or workspace paths are recorded. This is not a resume mechanism. Character counts are not model token counts.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; parallel provider execution remains planned.
