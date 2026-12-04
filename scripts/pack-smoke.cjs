@@ -26,6 +26,6 @@ try{
  assert.equal(preview.command,'claude');assert.ok(preview.args.includes('Synthetic preview'));
  const shim=path.join(install,'node_modules','.bin',process.platform==='win32'?'orchestrator.cmd':'orchestrator');
  assert.ok(fs.existsSync(shim));
- if(process.platform!=='win32')assert.equal(JSON.parse(run(shim,['doctor'],install)).execution,false);
+ assert.equal(JSON.parse(npmRun(['exec','--offline','--','orchestrator','doctor'],install)).execution,false);
  console.log('Local tarball installation and preview smoke tests passed.');
 }finally{fs.rmSync(temp,{recursive:true,force:true});}
