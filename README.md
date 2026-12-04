@@ -57,6 +57,10 @@ Add `--record <directory>` to run-tasks to save versioned task and process metad
 
 Add `--failover` to `run-tasks` to allow the next configured provider only after a confirmed pre-launch missing-executable error (ENOENT). No automatic retry after a nonzero exit, timeout, cancellation or suspected quota error. An in-memory availability registry supports caller-supplied quota/maintenance exclusions and expiry, but does not query live subscription usage. No quota bypass, permission escalation or automatic replay of possibly modified files. Provider attempts are recorded in execution summaries.
 
+## Quality policy foundation
+
+The development branch includes a library-level quality evaluator. Required tests, independent provider review and human approval must refer to the same exact commit. This evaluator does not authenticate evidence, execute a security scan or enforce GitHub branch rules. No merge is performed. See `docs/adr/0003-quality-evidence.md`.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; parallel provider execution remains planned.
