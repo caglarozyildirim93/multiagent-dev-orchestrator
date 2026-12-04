@@ -29,10 +29,10 @@ Status is incremental; a coded module is not production-ready until its acceptan
 | 19 | Workflow builder | Template expansion and validation implemented; interactive editor and conditional workflows pending |
 | 20 | Usage analytics | Imported token counts and supplied prices implemented; live provider telemetry and dashboard integration pending |
 | 21 | Security | Opt-in reduced child environment and provider authorization; sandboxing, descendant termination, audit and independent security review pending |
-| 22 | Platform compatibility | Non-executing installation diagnostics; native launcher compatibility and macOS CI pending |
+| 22 | Platform compatibility | Non-executing installation diagnostics; native launcher compatibility pending; macOS CI configured for PRs (results pending) |
 | 23 | Benchmarks | Synthetic local harness implemented; real-provider baselines pending |
 | 24 | npm distribution | Compiled local tarball and smoke tests added; CI confirmation, full type checking, registry publication pending |
-| 25 | Public documentation | User guide, command reference, troubleshooting |
-| 26 | Release | Security review, compatibility evidence and release approval |
+| 25 | Public documentation | User guide, command reference and troubleshooting added; independent onboarding validation pending |
+| 26 | Release | Candidate checklist added; independent security review, live compatibility evidence and release approval pending |
 
 No public release before security review, live provider smoke tests and documented limitations.
