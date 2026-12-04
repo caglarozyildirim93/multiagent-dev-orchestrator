@@ -18,6 +18,8 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 
 - VS Code preview extension: trusted local workspace and explicit confirmation, user-selected absolute Node executable and source checkout, shell-free bounded preview subprocess, structured JSON output. No provider execution or live orchestration UI yet.
 
+- Local dashboard: bounded read-only parsing of versioned run metadata and standalone escaped HTML snapshots. No network listener, writes to run state, or live execution controls.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
