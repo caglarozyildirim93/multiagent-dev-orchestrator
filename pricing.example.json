@@ -1,0 +1,8 @@
+[
+  {
+    "provider": "codex",
+    "model": "example-model",
+    "inputPerMillion": 2,
+    "outputPerMillion": 4
+  }
+]
