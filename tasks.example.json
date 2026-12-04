@@ -1,0 +1,40 @@
+[
+  {
+    "id": "design",
+    "goal": "Propose architecture and acceptance criteria",
+    "role": "architecture"
+  },
+  {
+    "id": "implement",
+    "goal": "Implement approved design",
+    "role": "implementation",
+    "dependsOn": [
+      "design"
+    ]
+  },
+  {
+    "id": "review",
+    "goal": "Review implementation",
+    "role": "review",
+    "dependsOn": [
+      "implement"
+    ]
+  },
+  {
+    "id": "test",
+    "goal": "Design verification tests",
+    "role": "testing",
+    "dependsOn": [
+      "implement"
+    ]
+  },
+  {
+    "id": "docs",
+    "goal": "Document verified changes",
+    "role": "documentation",
+    "dependsOn": [
+      "review",
+      "test"
+    ]
+  }
+]
