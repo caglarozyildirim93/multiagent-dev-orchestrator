@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 
 export type ProcessResult = {status:'succeeded'|'failed'|'timeout'|'cancelled'|'output_limit'|'spawn_error'; exitCode:number|null; launchErrorCode?:string; stdout:string; stderr:string; durationMs:number};
-export type ProcessOptions = {cwd:string;timeoutMs:number;maxOutputBytes?:number;signal?:AbortSignal};
+export type ProcessOptions = {cwd:string;timeoutMs:number;maxOutputBytes?:number;signal?:AbortSignal;env?:NodeJS.ProcessEnv};
 export async function runProcess(command:string,args:readonly string[],options:ProcessOptions):Promise<ProcessResult>{
  const cap=options.maxOutputBytes??262144;
  if(!Number.isSafeInteger(cap)||cap<1||cap>4194304) throw new Error('Invalid output limit');
@@ -15,14 +15,23 @@ export async function runProcess(command:string,args:readonly string[],options:P
   let launched=false;
   let bytes=0;
   const stdout:Buffer[]=[],stderr:Buffer[]=[];
-  const child=spawn(command,[...args],{cwd:options.cwd,shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});
+  const child=spawn(command,[...args],{cwd:options.cwd,env:options.env,shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});
   let escalation:ReturnType<typeof setTimeout>|undefined;
+  let settled=false;
+  let exitCode:number|null=null;
+  const finish=()=>{
+   if(settled)return;settled=true;
+   clearTimeout(timer);if(escalation)clearTimeout(escalation);
+   options.signal?.removeEventListener('abort',abort);
+   resolve({status:status??(exitCode===0?'succeeded':'failed'),exitCode,launchErrorCode,stdout:Buffer.concat(stdout).toString('utf8'),stderr:Buffer.concat(stderr).toString('utf8'),durationMs:Math.round(performance.now()-start)});
+  };
   const stop=(reason:ProcessResult['status'])=>{
-   if(status)return;
+   if(status||settled)return;
    status=reason;
    child.kill('SIGTERM');
-   escalation=setTimeout(()=>child.kill('SIGKILL'),1000);
-   escalation.unref();
+   escalation=setTimeout(()=>{
+    child.kill('SIGKILL');child.stdout.destroy();child.stderr.destroy();child.unref();finish();
+   },1000);
   };
   const collect=(target:Buffer[],chunk:Buffer)=>{
    const remaining=cap-bytes;
@@ -40,10 +49,7 @@ export async function runProcess(command:string,args:readonly string[],options:P
    if(!launched&&!status){status='spawn_error';launchErrorCode=error.code;}
    else status??='failed';
   });
-  child.once('close',(code)=>{
-   clearTimeout(timer);if(escalation)clearTimeout(escalation);
-   options.signal?.removeEventListener('abort',abort);
-   resolve({status:status??(code===0?'succeeded':'failed'),exitCode:code,launchErrorCode,stdout:Buffer.concat(stdout).toString('utf8'),stderr:Buffer.concat(stderr).toString('utf8'),durationMs:Math.round(performance.now()-start)});
-  });
+  child.once('exit',code=>{exitCode=code;});
+  child.once('close',code=>{exitCode=code;finish();});
  });
 }
