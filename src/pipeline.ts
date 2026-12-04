@@ -1,3 +1,4 @@
+import {authorizeProvider,restrictedEnvironment} from './security.ts';
 import {initialCheckpoint,createCheckpointWriter} from './checkpoint.ts';
 import { ProviderAvailability, canFailover } from './availability.ts';
 import type { Agent } from './core.ts';
@@ -15,7 +16,7 @@ export type PipelineResult = {tasks:TaskResult[];workspace:string;checkpoint?:st
  * earlier edits visible to dependents. Never merges or removes user changes.
  * Trusted repositories and tasks only; a worktree is not a sandbox.
  */
-export async function runPipeline(input:unknown,config:Config,repo:string,options:{execute:boolean;signal?:AbortSignal;processRunner?:typeof runProcess;availability?:ProviderAvailability;allowFailover?:boolean;checkpointDir?:string}):Promise<PipelineResult>{
+export async function runPipeline(input:unknown,config:Config,repo:string,options:{execute:boolean;signal?:AbortSignal;processRunner?:typeof runProcess;availability?:ProviderAvailability;allowFailover?:boolean;checkpointDir?:string;restrictedEnv?:boolean}):Promise<PipelineResult>{
  if(options.execute!==true)throw new Error('Explicit execution approval required');
  // Validate graph before creating a worktree or starting any process.
  const {planWaves}=await import('./tasks.ts');
@@ -38,9 +39,10 @@ export async function runPipeline(input:unknown,config:Config,repo:string,option
   for(let attempt=0;attempt<config.providers.length;attempt++){
    if(signal.aborted)throw new Error('Cancelled');
    const provider=availability.choose(config,task.role);
+   authorizeProvider(provider,config.providers,options.execute);
    actualProviders.set(task.id,provider);
    const [command,...args]=plan(provider,task.goal,context.text,config.contextLimit);
-   const result=await runner(command,args,{cwd:workspace.path,timeoutMs:config.timeoutMs,signal});
+   const result=await runner(command,args,{cwd:workspace.path,timeoutMs:config.timeoutMs,signal,env:options.restrictedEnv?restrictedEnvironment(provider):undefined});
    processes.push({id:task.id,provider,status:result.status,exitCode:result.exitCode,durationMs:result.durationMs});
    if(result.status==='succeeded'){outputs.set(task.id,redact(result.stdout).slice(0,config.contextLimit));return;}
    if(!options.allowFailover||!canFailover(result)||signal.aborted)throw new Error('Provider process did not succeed');
