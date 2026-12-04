@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add experimental VS Code Explorer commands and bounded local CLI preview adapter, with Node-side integration tests. No Marketplace release or provider execution.
 - Add MCP server registry and deny-by-default tool policy, preview CLI and tests. Track public product acceptance backlog; no live MCP transport yet.
 - Add opt-in sequential checkpoint snapshots and read-only recovery preview bound to task/config fingerprint and base commit. No automatic replay or restoration.
 - Add opt-in independent-task parallel execution with one retained worktree per task, bounded concurrency and integration tests. Reject dependencies until safe patch propagation is implemented.
