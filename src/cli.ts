@@ -9,6 +9,7 @@ import {expandWorkflow} from './workflow.ts';
 import {summarizeUsage} from './usage.ts';
 import { dashboardHtml } from './dashboard.ts';
 import {parseMcpServers} from './mcp-policy.ts';
+import {planRecovery} from './recovery-plan.ts';
 import {inspectCheckpoint} from './checkpoint.ts';
 import { saveRunMetadata } from './memory.ts';
 import { selectFileContext } from './file-context.ts';
@@ -23,7 +24,19 @@ try {
  const argv=process.argv.slice(2);
  const restrictedEnv=(argv[0]==='run-tasks'||argv[0]==='run-parallel')&&argv.at(-1)==='--restricted-env';
  if(restrictedEnv)argv.pop();
- if(argv[0]==='benchmark'){
+ if(argv[0]==='plan-recovery'){
+  if(!argv[1]||!argv[2])throw new Error('Usage: plan-recovery <state.json> <tasks.json> [--config <path>] [--ack <task-id>]...');
+  let configPath:string|undefined;const acknowledged:string[]=[];
+  for(let i=3;i<argv.length;i+=2){
+   const value=argv[i+1];if(!value||value.startsWith('--'))throw new Error('Missing option value');
+   if(argv[i]==='--config'&&!configPath)configPath=value;
+   else if(argv[i]==='--ack')acknowledged.push(value);
+   else throw new Error('Unknown or duplicate option');
+  }
+  const config=parseConfig(configPath?JSON.parse(readFileSync(configPath,'utf8')):{});
+  const revision=execFileSync('git',['rev-parse','--verify','HEAD^{commit}'],{encoding:'utf8',timeout:10000}).trim();
+  console.log(JSON.stringify(planRecovery(argv[1],JSON.parse(readFileSync(argv[2],'utf8')),config,revision,acknowledged),null,2));
+ } else if(argv[0]==='benchmark'){
   if(argv.length>3||argv.slice(1).some(x=>!/^\d+$/.test(x)))throw new Error('Usage: benchmark [iterations] [task-count]');
   console.log(JSON.stringify(await benchmark(argv[1]===undefined?5:Number(argv[1]),argv[2]===undefined?100:Number(argv[2])),null,2));
  } else if(argv[0]==='doctor'){
