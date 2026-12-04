@@ -37,9 +37,19 @@ npm start -- plan-tasks tasks.example.json --config orchestrator.example.json
 
 The planner validates task IDs, roles and dependency references, rejects cycles, and groups independent tasks into deterministic waves with configured providers. This command only previews a user-authored task graph: it does not decompose arbitrary goals, execute tasks, share outputs or permit concurrent writes.
 
+## Experimental sequential execution (development branch)
+
+Preview the graph with plan-tasks first. Only for trusted tasks, trusted repositories and installed authenticated provider CLIs:
+
+```sh
+npm start -- run-tasks tasks.example.json --execute --config orchestrator.example.json
+```
+
+One dedicated detached Git worktree is created from committed HEAD for the entire run. Tasks run sequentially, so later tasks can see earlier file changes. Successful dependency stdout is passed as bounded, untrusted reference context to downstream providers; review tasks and avoid secrets. No automatic merge or cleanup occurs. Inspect the workspace path in the result before manually removing it. Uncommitted source changes are not included. Provider launchers, descendant termination and live credentials remain unverified; worktrees are not security sandboxes. This feature can consume provider subscription/API usage.
+
 ## Safety and limitations
 
-Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Multi-agent pipelines are planned, not implemented.
+Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; parallel provider execution remains planned.
 
 ## Status
 
