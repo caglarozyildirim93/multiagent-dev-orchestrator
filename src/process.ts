@@ -1,0 +1,43 @@
+import { spawn } from 'node:child_process';
+import { performance } from 'node:perf_hooks';
+
+export type ProcessResult = {status:'succeeded'|'failed'|'timeout'|'cancelled'|'output_limit'|'spawn_error'; exitCode:number|null; stdout:string; stderr:string; durationMs:number};
+export type ProcessOptions = {cwd:string;timeoutMs:number;maxOutputBytes?:number;signal?:AbortSignal};
+export async function runProcess(command:string,args:readonly string[],options:ProcessOptions):Promise<ProcessResult>{
+ const cap=options.maxOutputBytes??262144;
+ if(!Number.isSafeInteger(cap)||cap<1||cap>4194304) throw new Error('Invalid output limit');
+ if(!Number.isSafeInteger(options.timeoutMs)||options.timeoutMs<1||options.timeoutMs>1800000) throw new Error('Invalid timeout');
+ const start=performance.now();
+ if(options.signal?.aborted)return {status:'cancelled',exitCode:null,stdout:'',stderr:'',durationMs:0};
+ return new Promise(resolve=>{
+  let status:ProcessResult['status']|undefined;
+  let bytes=0;
+  const stdout:Buffer[]=[],stderr:Buffer[]=[];
+  const child=spawn(command,[...args],{cwd:options.cwd,shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});
+  let escalation:ReturnType<typeof setTimeout>|undefined;
+  const stop=(reason:ProcessResult['status'])=>{
+   if(status)return;
+   status=reason;
+   child.kill('SIGTERM');
+   escalation=setTimeout(()=>child.kill('SIGKILL'),1000);
+   escalation.unref();
+  };
+  const collect=(target:Buffer[],chunk:Buffer)=>{
+   const remaining=cap-bytes;
+   if(remaining>0){const part=chunk.subarray(0,remaining);target.push(part);bytes+=part.length;}
+   if(chunk.length>remaining)stop('output_limit');
+  };
+  child.stdout.on('data',chunk=>collect(stdout,chunk));
+  child.stderr.on('data',chunk=>collect(stderr,chunk));
+  const abort=()=>stop('cancelled');
+  const timer=setTimeout(()=>stop('timeout'),options.timeoutMs);
+  options.signal?.addEventListener('abort',abort,{once:true});
+  if(options.signal?.aborted)abort();
+  child.on('error',()=>{status??='spawn_error';});
+  child.once('close',(code)=>{
+   clearTimeout(timer);if(escalation)clearTimeout(escalation);
+   options.signal?.removeEventListener('abort',abort);
+   resolve({status:status??(code===0?'succeeded':'failed'),exitCode:code,stdout:Buffer.concat(stdout).toString('utf8'),stderr:Buffer.concat(stderr).toString('utf8'),durationMs:Math.round(performance.now()-start)});
+  });
+ });
+}
