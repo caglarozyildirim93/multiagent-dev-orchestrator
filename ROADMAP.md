@@ -9,3 +9,22 @@
 - 1.0: validated provider support and stable interfaces.
 
 Each milestone requires tests, documentation and review. No measured token savings or adoption claims yet.
+
+## Public product implementation backlog
+
+Status is incremental; a coded module is not production-ready until its acceptance tests and trust boundaries are verified.
+
+| Sprint | Module | Open acceptance work |
+|---|---|---|
+| 9 | Shared memory | Retrieval and durable handoff |
+| 10 | Token optimization | Opt-in pipeline file selection, measured provider usage |
+| 11 | Availability | Verified quota signals, persistent exclusions |
+| 12 | Quality | Trusted evidence collection and enforcement |
+| 13 | Parallel execution | Dependency artifact integration and conflict review |
+| 14 | Recovery | Verified workspace binding and approved resumption |
+| 15 | MCP | SDK transport, discovery, invocation-bound approval, integration tests |
+| 16–19 | Ecosystem | VS Code, dashboard, SDK, workflow builder |
+| 20–23 | Hardening | Usage analytics, permissions, platform checks, benchmarks |
+| 24–26 | Distribution | Installable package, documentation, reviewed release |
+
+No public release before security review, live provider smoke tests and documented limitations.
