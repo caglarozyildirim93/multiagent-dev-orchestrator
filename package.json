@@ -8,6 +8,6 @@
   },
   "scripts": {
     "start": "node --experimental-strip-types src/cli.ts",
-    "test": "node --experimental-strip-types --test test/core.test.ts test/options.test.ts test/config.test.ts test/tasks.test.ts test/executor.test.ts test/workspace.test.ts test/process.test.ts test/pipeline.test.ts test/context.test.ts test/memory.test.ts"
+    "test": "node --experimental-strip-types --test test/core.test.ts test/options.test.ts test/config.test.ts test/tasks.test.ts test/executor.test.ts test/workspace.test.ts test/process.test.ts test/pipeline.test.ts test/context.test.ts test/memory.test.ts test/file-context.test.ts"
   }
 }
