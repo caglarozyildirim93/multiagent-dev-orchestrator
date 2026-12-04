@@ -1,3 +1,4 @@
+import {doctor} from './doctor.ts';
 import {authorizeProvider,restrictedEnvironment} from './security.ts';
 import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
@@ -21,7 +22,10 @@ try {
  const argv=process.argv.slice(2);
  const restrictedEnv=(argv[0]==='run-tasks'||argv[0]==='run-parallel')&&argv.at(-1)==='--restricted-env';
  if(restrictedEnv)argv.pop();
- if(argv[0]==='build-workflow'){
+ if(argv[0]==='doctor'){
+  if(argv.length!==1)throw new Error('Usage: doctor');
+  console.log(JSON.stringify(doctor(),null,2));
+ } else if(argv[0]==='build-workflow'){
   if(!argv[1]||!argv[2]||!argv[3]||!(argv.length===4||(argv.length===6&&argv[4]==='--config'&&argv[5])))throw new Error('Usage: build-workflow <template.json> <values.json> <new-tasks.json> [--config <path>]');
   const config=parseConfig(argv[5]?JSON.parse(readFileSync(argv[5],'utf8')):{});
   const result=expandWorkflow(JSON.parse(readFileSync(argv[1],'utf8')),JSON.parse(readFileSync(argv[2],'utf8')),config);
