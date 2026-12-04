@@ -2,6 +2,8 @@ import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
 import type { Agent } from './core.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
+import {expandWorkflow} from './workflow.ts';
+import {summarizeUsage} from './usage.ts';
 import { dashboardHtml } from './dashboard.ts';
 import {parseMcpServers} from './mcp-policy.ts';
 import {inspectCheckpoint} from './checkpoint.ts';
@@ -16,7 +18,16 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const argv=process.argv.slice(2);
- if(argv[0]==='dashboard'){
+ if(argv[0]==='build-workflow'){
+  if(!argv[1]||!argv[2]||!argv[3]||!(argv.length===4||(argv.length===6&&argv[4]==='--config'&&argv[5])))throw new Error('Usage: build-workflow <template.json> <values.json> <new-tasks.json> [--config <path>]');
+  const config=parseConfig(argv[5]?JSON.parse(readFileSync(argv[5],'utf8')):{});
+  const result=expandWorkflow(JSON.parse(readFileSync(argv[1],'utf8')),JSON.parse(readFileSync(argv[2],'utf8')),config);
+  writeFileSync(argv[3],JSON.stringify(result.tasks,null,2)+'\n',{flag:'wx',mode:0o600});
+  console.log(JSON.stringify(result,null,2));
+ } else if(argv[0]==='usage-report'){
+  if(argv.length!==3||!argv[1]||!argv[2])throw new Error('Usage: usage-report <usage.json> <pricing.json>');
+  console.log(JSON.stringify(summarizeUsage(JSON.parse(readFileSync(argv[1],'utf8')),JSON.parse(readFileSync(argv[2],'utf8'))),null,2));
+ } else if(argv[0]==='dashboard'){
   if(argv.length!==3||!argv[1]||!argv[2])throw new Error('Usage: dashboard <run-record-directory> <new-output.html>');
   writeFileSync(argv[2],dashboardHtml(argv[1]),{flag:'wx',mode:0o600});
   console.log('Local dashboard written');
