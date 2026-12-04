@@ -1,3 +1,4 @@
+import {benchmark} from './benchmark.ts';
 import {doctor} from './doctor.ts';
 import {authorizeProvider,restrictedEnvironment} from './security.ts';
 import { parseConfig, selectProvider } from './config.ts';
@@ -22,7 +23,10 @@ try {
  const argv=process.argv.slice(2);
  const restrictedEnv=(argv[0]==='run-tasks'||argv[0]==='run-parallel')&&argv.at(-1)==='--restricted-env';
  if(restrictedEnv)argv.pop();
- if(argv[0]==='doctor'){
+ if(argv[0]==='benchmark'){
+  if(argv.length>3||argv.slice(1).some(x=>!/^\d+$/.test(x)))throw new Error('Usage: benchmark [iterations] [task-count]');
+  console.log(JSON.stringify(await benchmark(argv[1]===undefined?5:Number(argv[1]),argv[2]===undefined?100:Number(argv[2])),null,2));
+ } else if(argv[0]==='doctor'){
   if(argv.length!==1)throw new Error('Usage: doctor');
   console.log(JSON.stringify(doctor(),null,2));
  } else if(argv[0]==='build-workflow'){
