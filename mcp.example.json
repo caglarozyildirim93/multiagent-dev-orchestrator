@@ -1,0 +1,8 @@
+[
+  {
+    "id": "example",
+    "command": "node",
+    "args": ["path/to/trusted-mcp-server.js"],
+    "allowedTools": []
+  }
+]
