@@ -27,6 +27,8 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 
 - Process security: explicit provider allowlist and opt-in reduced environment in sequential/parallel pipelines. Timeout escalation bounds output-pipe waiting, but does not guarantee descendant termination. No OS sandbox. See ADR 0005.
 
+- Benchmark harness: bounded synthetic planner, context and scheduler measurements with warmup, samples and percentile reporting; no real-provider calls.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
