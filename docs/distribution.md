@@ -3,7 +3,7 @@
 Requires Node.js 22.6+ and npm. From a trusted development branch checkout:
 
 ```sh
-npm install --ignore-scripts --no-audit --no-fund
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run test:pack
 npm pack --dry-run
@@ -14,6 +14,6 @@ The TypeScript 5.8.3 development compiler emits JavaScript into dist using relat
 
 Install the generated tarball in a disposable directory with npm install --offline --ignore-scripts --no-audit --no-fund <absolute-path-to-tarball>, then run the locally installed binary with npm exec --offline -- orchestrator doctor. Preview is default. Provider execution needs explicit approval and separately installed authenticated provider CLIs.
 
-The package remains private. No npm registry release or publisher claim has been made. The pack smoke test installs into a temporary directory and checks the compiled entry point, preview and doctor without AI calls. It checks the generated Windows shim exists but does not invoke it; Unix shims are executed. Live provider compatibility and registry distribution remain pending.
+The package remains private. No npm registry release or publisher claim has been made. The pack smoke test installs into a temporary directory and checks the compiled entry point, preview and doctor without AI calls. It checks the generated platform shim and invokes the installed CLI through npm exec in offline mode. Live provider compatibility and registry distribution remain pending.
 
-A development dependency lockfile and full type checking remain follow-up work. Release requires reviewed security and compatibility evidence, an intentional version and publisher decision, and explicit publication approval.
+The development compiler is locked to a version and registry integrity hash. Full type checking remains follow-up work. Release requires reviewed security and compatibility evidence, an intentional version and publisher decision, and explicit publication approval.
