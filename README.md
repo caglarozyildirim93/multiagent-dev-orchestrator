@@ -71,6 +71,10 @@ Only independent tasks (no dependencies) are accepted. Each task receives its ow
 
 Add `--checkpoint <private-directory>` to `run-tasks` to write local task-state snapshots before and after each task. Use `inspect-checkpoint <state.json> <tasks.json> [--config <path>]` to preview completed, uncertain and not-started tasks against the same committed HEAD and configuration. No automatic resume, replay or workspace restoration is performed. Keep checkpoint directories outside source control; task identifiers and a graph fingerprint remain in the records. Retain worktrees independently for manual recovery.
 
+## MCP policy preview
+
+`npm start -- preview-mcp mcp.example.json` validates a user-owned server registry and displays allowed tool names without starting servers. Tools are denied by default. The policy library requires explicit caller approval as well as a matching allowlist. No MCP transport or live tool execution is implemented yet. Do not store credentials in server arguments. See ADR 0004.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
