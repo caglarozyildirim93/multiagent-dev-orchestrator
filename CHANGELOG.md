@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add opt-in tracked-file context preview with bounded reads, sensitive path filtering and within-selection content deduplication. Add explicit CLI metadata recording. No automatic file injection or measured token savings.
 - Add budgeted dependency context, best-effort credential masking, character metrics and opt-in local metadata writer with tests. No token savings claim or automatic resumption.
 - Add opt-in sequential pipeline with a retained dedicated worktree, bounded dependency-output handoff, structured process summaries and fake-provider integration tests.
 - Add asynchronous process runner with bounded output, direct-child timeout and cancellation, and local Node subprocess tests. No provider credentials required.
