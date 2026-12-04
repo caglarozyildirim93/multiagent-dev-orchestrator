@@ -2,6 +2,8 @@ import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
 import type { Agent } from './core.ts';
 import { readFileSync } from 'node:fs';
+import { saveRunMetadata } from './memory.ts';
+import { selectFileContext } from './file-context.ts';
 import { runPipeline } from './pipeline.ts';
 import { planWaves } from './tasks.ts';
 import { plan } from './core.ts';
@@ -10,15 +12,27 @@ import { spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const argv=process.argv.slice(2);
- if(argv[0]==='run-tasks'){
-  if(!argv[1]||!argv[2]||argv[2]!=='--execute'||!(argv.length===3||(argv.length===5&&argv[3]==='--config'&&argv[4]))) throw new Error('Usage: run-tasks <tasks.json> --execute [--config <config.json>]');
-  const config=parseConfig(argv[4]?JSON.parse(readFileSync(argv[4],'utf8')):{});
+ if(argv[0]==='preview-context'){
+  if(argv.length!==3||!argv[1]||!/^\d+$/.test(argv[2]))throw new Error('Usage: preview-context <goal> <character-limit>');
+  console.log(JSON.stringify(selectFileContext(process.cwd(),argv[1],Number(argv[2])),null,2));
+ } else if(argv[0]==='run-tasks'){
+  if(!argv[1]||argv[2]!=='--execute')throw new Error('Usage: run-tasks <tasks.json> --execute [--config <path>] [--record <directory>]');
+  let configPath:string|undefined,recordDir:string|undefined;
+  for(let i=3;i<argv.length;i+=2){
+   const value=argv[i+1];
+   if(!value||value.startsWith('--'))throw new Error('Missing option value');
+   if(argv[i]==='--config'&&!configPath)configPath=value;
+   else if(argv[i]==='--record'&&!recordDir)recordDir=value;
+   else throw new Error('Unknown or duplicate option: '+argv[i]);
+  }
+  const config=parseConfig(configPath?JSON.parse(readFileSync(configPath,'utf8')):{});
   const controller=new AbortController();
   const interrupt=()=>controller.abort();
   process.once('SIGINT',interrupt);
   try {
    const result=await runPipeline(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,signal:controller.signal});
    console.log(JSON.stringify(result,null,2));
+   if(recordDir)console.error('Local metadata: '+saveRunMetadata(recordDir,result));
    if(result.tasks.some(t=>t.status!=='succeeded'))process.exitCode=1;
   } finally {process.removeListener('SIGINT',interrupt);}
  } else if(argv[0]==='plan-tasks'){
