@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add user documentation index, quick start, command reference, troubleshooting and release evidence checklist; run macOS CI on pull requests. Keep package private and publication disabled.
 - Prepare private compiled JavaScript npm package, explicit distribution file allowlist and offline local tarball installation smoke tests. No registry publication.
 - Add synthetic local planner, context and scheduler benchmarks with bounded sample counts, reproducible inputs and methodology documentation.
 - Add non-executing installation diagnostics with Windows wrapper detection and platform tests.
