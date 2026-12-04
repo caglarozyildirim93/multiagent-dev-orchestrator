@@ -75,6 +75,10 @@ Add `--checkpoint <private-directory>` to `run-tasks` to write local task-state 
 
 `npm start -- preview-mcp mcp.example.json` validates a user-owned server registry and displays allowed tool names without starting servers. Tools are denied by default. The policy library requires explicit caller approval as well as a matching allowlist. No MCP transport or live tool execution is implemented yet. Do not store credentials in server arguments. See ADR 0004.
 
+## VS Code extension preview
+
+See [extension setup](extensions/vscode/README.md) to run the experimental Explorer panel and command palette integration in the Extension Development Host. It previews task graphs and MCP policy using a user-selected trusted checkout and Node executable; no provider execution or Marketplace distribution yet.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
