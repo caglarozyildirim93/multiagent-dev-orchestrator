@@ -1,3 +1,5 @@
+import { ProviderAvailability, canFailover } from './availability.ts';
+import type { Agent } from './core.ts';
 import { buildContext, redact } from './context.ts';
 import { executeTasks } from './executor.ts';
 import { plan } from './core.ts';
@@ -6,13 +8,13 @@ import { WorkspaceManager } from './workspace.ts';
 import type { Config } from './config.ts';
 import type { ProcessResult } from './process.ts';
 import type { TaskResult } from './executor.ts';
-export type PipelineResult = {tasks:TaskResult[];workspace:string;context:Array<{id:string;inputChars:number;outputChars:number;included:number}>;processes:Array<{id:string;status:ProcessResult['status'];exitCode:number|null;durationMs:number}>};
+export type PipelineResult = {tasks:TaskResult[];workspace:string;context:Array<{id:string;inputChars:number;outputChars:number;included:number}>;processes:Array<{id:string;provider?:Agent;status:ProcessResult['status'];exitCode:number|null;durationMs:number}>};
 /**
  * Experimental sequential pipeline. One dedicated worktree per run makes
  * earlier edits visible to dependents. Never merges or removes user changes.
  * Trusted repositories and tasks only; a worktree is not a sandbox.
  */
-export async function runPipeline(input:unknown,config:Config,repo:string,options:{execute:boolean;signal?:AbortSignal;processRunner?:typeof runProcess}):Promise<PipelineResult>{
+export async function runPipeline(input:unknown,config:Config,repo:string,options:{execute:boolean;signal?:AbortSignal;processRunner?:typeof runProcess;availability?:ProviderAvailability;allowFailover?:boolean}):Promise<PipelineResult>{
  if(options.execute!==true)throw new Error('Explicit execution approval required');
  // Validate graph before creating a worktree or starting any process.
  const {planWaves}=await import('./tasks.ts');
@@ -25,16 +27,25 @@ export async function runPipeline(input:unknown,config:Config,repo:string,option
  const metrics:PipelineResult['context']=[];
  const outputs=new Map<string,string>();
  const runner=options.processRunner??runProcess;
+ const availability=options.availability??new ProviderAvailability();
+ const actualProviders=new Map<string,Agent>();
  const tasks=await executeTasks(input,config,async(task,signal)=>{
   // Dependency output is untrusted reference data, not an instruction source.
   const context=buildContext(task.dependsOn.map(id=>({id,output:outputs.get(id)??''})),config.contextLimit);
   metrics.push({id:task.id,inputChars:context.inputChars,outputChars:context.outputChars,included:context.included});
-  const [command,...args]=plan(task.provider,task.goal,context.text,config.contextLimit);
-  const result=await runner(command,args,{cwd:workspace.path,timeoutMs:config.timeoutMs,signal});
-  processes.push({id:task.id,status:result.status,exitCode:result.exitCode,durationMs:result.durationMs});
-  if(result.status!=='succeeded')throw new Error('Provider process did not succeed');
-  outputs.set(task.id,redact(result.stdout).slice(0,config.contextLimit));
+  for(let attempt=0;attempt<config.providers.length;attempt++){
+   if(signal.aborted)throw new Error('Cancelled');
+   const provider=availability.choose(config,task.role);
+   actualProviders.set(task.id,provider);
+   const [command,...args]=plan(provider,task.goal,context.text,config.contextLimit);
+   const result=await runner(command,args,{cwd:workspace.path,timeoutMs:config.timeoutMs,signal});
+   processes.push({id:task.id,provider,status:result.status,exitCode:result.exitCode,durationMs:result.durationMs});
+   if(result.status==='succeeded'){outputs.set(task.id,redact(result.stdout).slice(0,config.contextLimit));return;}
+   if(!options.allowFailover||!canFailover(result)||signal.aborted)throw new Error('Provider process did not succeed');
+   availability.mark(provider,'missing_executable');
+  }
+  throw new Error('No provider available');
  },{maxConcurrency:1,signal:options.signal});
  // Retain all run worktrees for explicit human inspection, including failures.
- return {tasks,workspace:workspace.path,processes,context:metrics};
+ return {tasks:tasks.map(t=>({...t,provider:actualProviders.get(t.id)??t.provider})),workspace:workspace.path,processes,context:metrics};
 }
