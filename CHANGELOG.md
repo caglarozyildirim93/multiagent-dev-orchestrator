@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add explicit provider authorization and opt-in reduced child environments for sequential and parallel runs; bound output-pipe waiting after cancellation or timeout. No sandbox or guaranteed descendant termination.
 - Add reusable workflow templates, graph validation and exclusive task-file export.
 - Add imported token usage and user-supplied price aggregation with explicit unknown-cost reporting; no automatic billing or telemetry.
 - Add experimental declarative provider SDK registry and preview compatibility tests. Custom providers cannot yet execute through pipelines.
