@@ -18,4 +18,6 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
 ## Quality gates
+A pure revision-bound quality policy checks required test evidence, independent provider review, zero blocking findings and explicit human approval. Evidence authentication, actual review execution and branch protection are not implemented. See ADR 0003.
+
 Unit tests, fake-provider integration tests, OS matrix, real-provider opt-in smoke tests and independent review. No claim of token savings without baseline measurements.
