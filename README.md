@@ -2,6 +2,8 @@
 
 An early-stage, open-source TypeScript CLI for routing software development tasks to Claude Code, Codex, Gemini CLI, or OpenCode through a common interface.
 
+**Documentation:** [User guide and command reference](docs/index.md) · [Release readiness checklist](docs/release-checklist.md)
+
 ## Why?
 
 Developers using multiple coding assistants need a simple, provider-independent way to route tasks and control the amount of reference context supplied to each agent.
@@ -13,6 +15,7 @@ Requires Node.js 22.6+ and, for execution, the selected provider's installed and
 ```sh
 git clone https://github.com/caglarozyildirim93/multiagent-dev-orchestrator.git
 cd multiagent-dev-orchestrator
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm start -- claude "Review this project"
 ```
