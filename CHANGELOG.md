@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add experimental declarative provider SDK registry and preview compatibility tests. Custom providers cannot yet execute through pipelines.
 - Add read-only local run dashboard HTML export and metadata validation tests; no network service or live execution controls.
 - Add experimental VS Code Explorer commands and bounded local CLI preview adapter, with Node-side integration tests. No Marketplace release or provider execution.
 - Add MCP server registry and deny-by-default tool policy, preview CLI and tests. Track public product acceptance backlog; no live MCP transport yet.
