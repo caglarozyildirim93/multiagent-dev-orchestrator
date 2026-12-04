@@ -12,6 +12,8 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 - Context foundation: bounded dependency handoffs, duplicate removal, best-effort credential masking and character metrics. Opt-in file context preview ranks tracked source paths by keyword overlap, bounds reads and deduplicates masked contents by SHA-256 within a selection. Pipeline file injection, persistent caching and measured token budgets remain future work.
 - Persistence foundation: opt-in versioned local run metadata writer excludes raw prompts, outputs and workspace paths. CLI supports explicit --record for completed run metadata; loading and resumption remain future work.
 
+- Provider availability: explicit in-memory exclusions with expiry and role-constrained selection; opt-in failover only on confirmed pre-launch ENOENT. Live quota detection and persistent availability remain future work.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
