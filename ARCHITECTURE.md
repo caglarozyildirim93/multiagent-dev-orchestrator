@@ -20,6 +20,8 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 
 - Local dashboard: bounded read-only parsing of versioned run metadata and standalone escaped HTML snapshots. No network listener, writes to run state, or live execution controls.
 
+- Provider SDK foundation: declarative immutable command descriptor registry, built-in preview compatibility and custom argument-vector previews. No plugin execution or dynamic pipeline routing yet.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
