@@ -1,23 +1,32 @@
+import { parseConfig, selectProvider } from './config.ts';
+import type { Role } from './config.ts';
+import type { Agent } from './core.ts';
+import { readFileSync } from 'node:fs';
 import { plan } from './core.ts';
 import { parseOptions } from './options.ts';
 import { spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const o=parseOptions(process.argv.slice(2));
+ const config=parseConfig(o.configPath?JSON.parse(readFileSync(o.configPath,'utf8')):{});
+ const agent=o.agent.startsWith('role:')?selectProvider(config,o.agent.slice(5) as Role):o.agent;
+ if(!config.providers.includes(agent as Agent)) throw new Error('Provider not enabled: '+agent);
+ const limit=o.explicitLimit?o.limit:config.contextLimit;
+ const timeout=o.explicitTimeout?o.timeout:config.timeoutMs;
  let context='';
- if(o.contextPath && o.limit>0){
+ if(o.contextPath && limit>0){
   const fd=openSync(o.contextPath,'r');
   try {
    if(!fstatSync(fd).isFile()) throw new Error('Context must be a regular file');
-   const buffer=Buffer.alloc(o.limit*4);
+   const buffer=Buffer.alloc(limit*4);
    const n=readSync(fd,buffer,0,buffer.length,0);
    context=buffer.subarray(0,n).toString('utf8');
   } finally {closeSync(fd);}
  }
- const [command,...args]=plan(o.agent,o.task,context,o.limit);
- if(!o.execute) console.log(JSON.stringify({command,args,timeout:o.timeout},null,2));
+ const [command,...args]=plan(agent,o.task,context,limit);
+ if(!o.execute) console.log(JSON.stringify({command,args,timeout},null,2));
  else {
-  const result=spawnSync(command,args,{stdio:'inherit',shell:false,timeout:o.timeout});
+  const result=spawnSync(command,args,{stdio:'inherit',shell:false,timeout});
   if(result.error) throw result.error;
   process.exitCode=result.status ?? 1;
  }
