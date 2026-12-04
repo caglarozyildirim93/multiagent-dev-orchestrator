@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 
-export type ProcessResult = {status:'succeeded'|'failed'|'timeout'|'cancelled'|'output_limit'|'spawn_error'; exitCode:number|null; stdout:string; stderr:string; durationMs:number};
+export type ProcessResult = {status:'succeeded'|'failed'|'timeout'|'cancelled'|'output_limit'|'spawn_error'; exitCode:number|null; launchErrorCode?:string; stdout:string; stderr:string; durationMs:number};
 export type ProcessOptions = {cwd:string;timeoutMs:number;maxOutputBytes?:number;signal?:AbortSignal};
 export async function runProcess(command:string,args:readonly string[],options:ProcessOptions):Promise<ProcessResult>{
  const cap=options.maxOutputBytes??262144;
@@ -11,6 +11,8 @@ export async function runProcess(command:string,args:readonly string[],options:P
  if(options.signal?.aborted)return {status:'cancelled',exitCode:null,stdout:'',stderr:'',durationMs:0};
  return new Promise(resolve=>{
   let status:ProcessResult['status']|undefined;
+  let launchErrorCode:string|undefined;
+  let launched=false;
   let bytes=0;
   const stdout:Buffer[]=[],stderr:Buffer[]=[];
   const child=spawn(command,[...args],{cwd:options.cwd,shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});
@@ -33,11 +35,15 @@ export async function runProcess(command:string,args:readonly string[],options:P
   const timer=setTimeout(()=>stop('timeout'),options.timeoutMs);
   options.signal?.addEventListener('abort',abort,{once:true});
   if(options.signal?.aborted)abort();
-  child.on('error',()=>{status??='spawn_error';});
+  child.once('spawn',()=>{launched=true;});
+  child.on('error',(error:NodeJS.ErrnoException)=>{
+   if(!launched&&!status){status='spawn_error';launchErrorCode=error.code;}
+   else status??='failed';
+  });
   child.once('close',(code)=>{
    clearTimeout(timer);if(escalation)clearTimeout(escalation);
    options.signal?.removeEventListener('abort',abort);
-   resolve({status:status??(code===0?'succeeded':'failed'),exitCode:code,stdout:Buffer.concat(stdout).toString('utf8'),stderr:Buffer.concat(stderr).toString('utf8'),durationMs:Math.round(performance.now()-start)});
+   resolve({status:status??(code===0?'succeeded':'failed'),exitCode:code,launchErrorCode,stdout:Buffer.concat(stdout).toString('utf8'),stderr:Buffer.concat(stderr).toString('utf8'),durationMs:Math.round(performance.now()-start)});
   });
  });
 }
