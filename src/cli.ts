@@ -2,6 +2,7 @@ import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
 import type { Agent } from './core.ts';
 import { readFileSync } from 'node:fs';
+import {inspectCheckpoint} from './checkpoint.ts';
 import { saveRunMetadata } from './memory.ts';
 import { selectFileContext } from './file-context.ts';
 import { runParallel } from './parallel.ts';
@@ -9,11 +10,16 @@ import { runPipeline } from './pipeline.ts';
 import { planWaves } from './tasks.ts';
 import { plan } from './core.ts';
 import { parseOptions } from './options.ts';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const argv=process.argv.slice(2);
- if(argv[0]==='run-parallel'){
+ if(argv[0]==='inspect-checkpoint'){
+  if(!argv[1]||!argv[2]||!(argv.length===3||(argv.length===5&&argv[3]==='--config'&&argv[4])))throw new Error('Usage: inspect-checkpoint <state.json> <tasks.json> [--config <path>]');
+  const config=parseConfig(argv[4]?JSON.parse(readFileSync(argv[4],'utf8')):{});
+  const revision=execFileSync('git',['rev-parse','--verify','HEAD^{commit}'],{encoding:'utf8',timeout:10000}).trim();
+  console.log(JSON.stringify(inspectCheckpoint(argv[1],JSON.parse(readFileSync(argv[2],'utf8')),config,revision),null,2));
+ } else if(argv[0]==='run-parallel'){
   if(!argv[1]||argv[2]!=='--execute'||argv[3]!=='--concurrency'||!/^\d+$/.test(argv[4]??'')||!(argv.length===5||(argv.length===7&&argv[5]==='--config'&&argv[6])))throw new Error('Usage: run-parallel <tasks.json> --execute --concurrency <1..16> [--config <path>]');
   const config=parseConfig(argv[6]?JSON.parse(readFileSync(argv[6],'utf8')):{});
   const controller=new AbortController();
@@ -28,14 +34,15 @@ try {
   if(argv.length!==3||!argv[1]||!/^\d+$/.test(argv[2]))throw new Error('Usage: preview-context <goal> <character-limit>');
   console.log(JSON.stringify(selectFileContext(process.cwd(),argv[1],Number(argv[2])),null,2));
  } else if(argv[0]==='run-tasks'){
-  if(!argv[1]||argv[2]!=='--execute')throw new Error('Usage: run-tasks <tasks.json> --execute [--config <path>] [--record <directory>] [--failover]');
-  let configPath:string|undefined,recordDir:string|undefined,allowFailover=false;
+  if(!argv[1]||argv[2]!=='--execute')throw new Error('Usage: run-tasks <tasks.json> --execute [--config <path>] [--record <directory>] [--checkpoint <directory>] [--failover]');
+  let configPath:string|undefined,recordDir:string|undefined,checkpointDir:string|undefined,allowFailover=false;
   for(let i=3;i<argv.length;){
    if(argv[i]==='--failover'&&!allowFailover){allowFailover=true;i++;continue;}
    const value=argv[i+1];
    if(!value||value.startsWith('--'))throw new Error('Missing option value');
    if(argv[i]==='--config'&&!configPath)configPath=value;
    else if(argv[i]==='--record'&&!recordDir)recordDir=value;
+   else if(argv[i]==='--checkpoint'&&!checkpointDir)checkpointDir=value;
    else throw new Error('Unknown or duplicate option: '+argv[i]);
    i+=2;
   }
@@ -44,7 +51,7 @@ try {
   const interrupt=()=>controller.abort();
   process.once('SIGINT',interrupt);
   try {
-   const result=await runPipeline(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,signal:controller.signal,allowFailover});
+   const result=await runPipeline(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,signal:controller.signal,allowFailover,checkpointDir});
    console.log(JSON.stringify(result,null,2));
    if(recordDir)console.error('Local metadata: '+saveRunMetadata(recordDir,result));
    if(result.tasks.some(t=>t.status!=='succeeded'))process.exitCode=1;
