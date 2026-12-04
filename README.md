@@ -103,6 +103,10 @@ npm start -- usage-report usage.example.json pricing.example.json
 
 The workflow builder substitutes explicitly declared string parameters into goal fields only, validates the graph and writes a new task file without executing agents. Review the expanded goals before execution. Existing files are not overwritten. Usage reports aggregate caller-imported token measurements by provider/model and estimate USD cost using caller-supplied rates per million tokens. Missing rates yield an unknown total, not zero cost. The example counts and rates are fictional. Subscription fees, cache discounts, live prices and provider telemetry are not collected automatically.
 
+## Reduced environment (experimental)
+
+Append `--restricted-env` as the final argument to `run-tasks` or `run-parallel` to launch providers with a reduced environment. The default remains inherited environment for compatibility. Restricted mode excludes API keys, arbitrary secrets, and common injection variables; it retains operating-system paths and home directories. Library callers may explicitly request selected provider API-key forwarding. Git subprocesses and single-agent commands do not use the restricted environment yet. No filesystem or network sandbox is provided; local authentication files may remain accessible. Timeouts bound direct-child termination and output-pipe waiting; detached descendants may survive. See ADR 0005.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
