@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add MCP server registry and deny-by-default tool policy, preview CLI and tests. Track public product acceptance backlog; no live MCP transport yet.
 - Add opt-in sequential checkpoint snapshots and read-only recovery preview bound to task/config fingerprint and base commit. No automatic replay or restoration.
 - Add opt-in independent-task parallel execution with one retained worktree per task, bounded concurrency and integration tests. Reject dependencies until safe patch propagation is implemented.
 - Add revision-bound quality policy with fail-closed required checks, independent review, blocking findings and explicit human approval; deterministic policy tests. Evidence collection and enforcement remain future work.
