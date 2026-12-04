@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add non-executing installation diagnostics with Windows wrapper detection and platform tests.
 - Add explicit provider authorization and opt-in reduced child environments for sequential and parallel runs; bound output-pipe waiting after cancellation or timeout. No sandbox or guaranteed descendant termination.
 - Add reusable workflow templates, graph validation and exclusive task-file export.
 - Add imported token usage and user-supplied price aggregation with explicit unknown-cost reporting; no automatic billing or telemetry.
