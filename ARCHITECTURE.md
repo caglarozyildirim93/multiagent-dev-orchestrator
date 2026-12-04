@@ -16,6 +16,8 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 
 - MCP foundation: validated local server registry, exact tool allowlists, explicit approval policy and discovery-result filtering. Transport, invocation-bound consent and agent integration remain future work.
 
+- VS Code preview extension: trusted local workspace and explicit confirmation, user-selected absolute Node executable and source checkout, shell-free bounded preview subprocess, structured JSON output. No provider execution or live orchestration UI yet.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
