@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Prepare private compiled JavaScript npm package, explicit distribution file allowlist and offline local tarball installation smoke tests. No registry publication.
 - Add synthetic local planner, context and scheduler benchmarks with bounded sample counts, reproducible inputs and methodology documentation.
 - Add non-executing installation diagnostics with Windows wrapper detection and platform tests.
 - Add explicit provider authorization and opt-in reduced child environments for sequential and parallel runs; bound output-pipe waiting after cancellation or timeout. No sandbox or guaranteed descendant termination.
