@@ -31,7 +31,7 @@ Status is incremental; a coded module is not production-ready until its acceptan
 | 21 | Security | Opt-in reduced child environment and provider authorization; sandboxing, descendant termination, audit and independent security review pending |
 | 22 | Platform compatibility | Non-executing installation diagnostics; native launcher compatibility and macOS CI pending |
 | 23 | Benchmarks | Synthetic local harness implemented; real-provider baselines pending |
-| 24 | npm distribution | Compiled local tarball and smoke tests added; CI confirmation, lockfile, registry publication pending |
+| 24 | npm distribution | Compiled local tarball and smoke tests added; CI confirmation, full type checking, registry publication pending |
 | 25 | Public documentation | User guide, command reference, troubleshooting |
 | 26 | Release | Security review, compatibility evidence and release approval |
 
