@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add budgeted dependency context, best-effort credential masking, character metrics and opt-in local metadata writer with tests. No token savings claim or automatic resumption.
 - Add opt-in sequential pipeline with a retained dedicated worktree, bounded dependency-output handoff, structured process summaries and fake-provider integration tests.
 - Add asynchronous process runner with bounded output, direct-child timeout and cancellation, and local Node subprocess tests. No provider credentials required.
 - Add local Git worktree manager and disposable-repository isolation tests; preserve dirty worktrees for review.
