@@ -21,7 +21,7 @@ Status is incremental; a coded module is not production-ready until its acceptan
 | 11 | Availability | Verified quota signals, persistent exclusions |
 | 12 | Quality | Trusted evidence collection and enforcement |
 | 13 | Parallel execution | Dependency artifact integration and conflict review |
-| 14 | Recovery | Verified workspace binding and approved resumption |
+| 14 | Recovery | Continuation graph preview implemented; verified workspace binding, preserved handoffs and approved execution pending |
 | 15 | MCP | SDK transport, discovery, invocation-bound approval, integration tests |
 | 16 | VS Code | Extension Host smoke tests, packaging, execution controls and task monitoring |
 | 17 | Dashboard | Read-only HTML snapshot implemented; live controls and telemetry pending |
