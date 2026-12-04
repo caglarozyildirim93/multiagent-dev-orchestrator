@@ -22,6 +22,9 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 
 - Provider SDK foundation: declarative immutable command descriptor registry, built-in preview compatibility and custom argument-vector previews. No plugin execution or dynamic pipeline routing yet.
 
+- Workflow templates: versioned declarative goal interpolation, strict parameter validation and dependency graph compilation. No evaluation or implicit execution.
+- Usage analytics: imported token measurements and user-supplied per-model USD rates, duplicate rejection and explicit missing-price coverage. Live provider telemetry remains future work.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
