@@ -93,6 +93,16 @@ Open the resulting HTML file in a browser. The report is read-only and has no HT
 
 See [provider descriptor SDK](docs/provider-sdk.md) for registering custom command descriptors and generating preview argument vectors. Custom provider execution and package distribution are not supported yet.
 
+## Reusable workflows and imported usage reports
+
+```sh
+npm start -- build-workflow workflow.example.json workflow-values.example.json generated-tasks.json
+npm start -- plan-tasks generated-tasks.json
+npm start -- usage-report usage.example.json pricing.example.json
+```
+
+The workflow builder substitutes explicitly declared string parameters into goal fields only, validates the graph and writes a new task file without executing agents. Review the expanded goals before execution. Existing files are not overwritten. Usage reports aggregate caller-imported token measurements by provider/model and estimate USD cost using caller-supplied rates per million tokens. Missing rates yield an unknown total, not zero cost. The example counts and rates are fictional. Subscription fees, cache discounts, live prices and provider telemetry are not collected automatically.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
