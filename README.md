@@ -53,6 +53,10 @@ One dedicated detached Git worktree is created from committed HEAD for the entir
 
 Add `--record <directory>` to run-tasks to save versioned task and process metadata locally after a run. Choose a directory outside the repository; never commit private run records. No raw prompts, outputs or workspace paths are recorded. This is not a resume mechanism. Character counts are not model token counts.
 
+## Conservative provider failover
+
+Add `--failover` to `run-tasks` to allow the next configured provider only after a confirmed pre-launch missing-executable error (ENOENT). No automatic retry after a nonzero exit, timeout, cancellation or suspected quota error. An in-memory availability registry supports caller-supplied quota/maintenance exclusions and expiry, but does not query live subscription usage. No quota bypass, permission escalation or automatic replay of possibly modified files. Provider attempts are recorded in execution summaries.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; parallel provider execution remains planned.
