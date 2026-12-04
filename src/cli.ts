@@ -1,3 +1,4 @@
+import {authorizeProvider,restrictedEnvironment} from './security.ts';
 import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
 import type { Agent } from './core.ts';
@@ -18,6 +19,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const argv=process.argv.slice(2);
+ const restrictedEnv=(argv[0]==='run-tasks'||argv[0]==='run-parallel')&&argv.at(-1)==='--restricted-env';
+ if(restrictedEnv)argv.pop();
  if(argv[0]==='build-workflow'){
   if(!argv[1]||!argv[2]||!argv[3]||!(argv.length===4||(argv.length===6&&argv[4]==='--config'&&argv[5])))throw new Error('Usage: build-workflow <template.json> <values.json> <new-tasks.json> [--config <path>]');
   const config=parseConfig(argv[5]?JSON.parse(readFileSync(argv[5],'utf8')):{});
@@ -41,13 +44,13 @@ try {
   const revision=execFileSync('git',['rev-parse','--verify','HEAD^{commit}'],{encoding:'utf8',timeout:10000}).trim();
   console.log(JSON.stringify(inspectCheckpoint(argv[1],JSON.parse(readFileSync(argv[2],'utf8')),config,revision),null,2));
  } else if(argv[0]==='run-parallel'){
-  if(!argv[1]||argv[2]!=='--execute'||argv[3]!=='--concurrency'||!/^\d+$/.test(argv[4]??'')||!(argv.length===5||(argv.length===7&&argv[5]==='--config'&&argv[6])))throw new Error('Usage: run-parallel <tasks.json> --execute --concurrency <1..16> [--config <path>]');
+  if(!argv[1]||argv[2]!=='--execute'||argv[3]!=='--concurrency'||!/^\d+$/.test(argv[4]??'')||!(argv.length===5||(argv.length===7&&argv[5]==='--config'&&argv[6])))throw new Error('Usage: run-parallel <tasks.json> --execute --concurrency <1..16> [--config <path>] [--restricted-env]');
   const config=parseConfig(argv[6]?JSON.parse(readFileSync(argv[6],'utf8')):{});
   const controller=new AbortController();
   const interrupt=()=>controller.abort();
   process.once('SIGINT',interrupt);
   try{
-   const result=await runParallel(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,maxConcurrency:Number(argv[4]),signal:controller.signal});
+   const result=await runParallel(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,maxConcurrency:Number(argv[4]),signal:controller.signal,restrictedEnv});
    console.log(JSON.stringify(result,null,2));
    if(result.tasks.some(t=>t.status!=='succeeded'))process.exitCode=1;
   }finally{process.removeListener('SIGINT',interrupt);}
@@ -55,7 +58,7 @@ try {
   if(argv.length!==3||!argv[1]||!/^\d+$/.test(argv[2]))throw new Error('Usage: preview-context <goal> <character-limit>');
   console.log(JSON.stringify(selectFileContext(process.cwd(),argv[1],Number(argv[2])),null,2));
  } else if(argv[0]==='run-tasks'){
-  if(!argv[1]||argv[2]!=='--execute')throw new Error('Usage: run-tasks <tasks.json> --execute [--config <path>] [--record <directory>] [--checkpoint <directory>] [--failover]');
+  if(!argv[1]||argv[2]!=='--execute')throw new Error('Usage: run-tasks <tasks.json> --execute [--config <path>] [--record <directory>] [--checkpoint <directory>] [--failover] [--restricted-env]');
   let configPath:string|undefined,recordDir:string|undefined,checkpointDir:string|undefined,allowFailover=false;
   for(let i=3;i<argv.length;){
    if(argv[i]==='--failover'&&!allowFailover){allowFailover=true;i++;continue;}
@@ -72,7 +75,7 @@ try {
   const interrupt=()=>controller.abort();
   process.once('SIGINT',interrupt);
   try {
-   const result=await runPipeline(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,signal:controller.signal,allowFailover,checkpointDir});
+   const result=await runPipeline(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,signal:controller.signal,allowFailover,checkpointDir,restrictedEnv});
    console.log(JSON.stringify(result,null,2));
    if(recordDir)console.error('Local metadata: '+saveRunMetadata(recordDir,result));
    if(result.tasks.some(t=>t.status!=='succeeded'))process.exitCode=1;
@@ -101,6 +104,7 @@ try {
  const [command,...args]=plan(agent,o.task,context,limit);
  if(!o.execute) console.log(JSON.stringify({command,args,timeout},null,2));
  else {
+  authorizeProvider(agent as Agent,config.providers,o.execute);
   const result=spawnSync(command,args,{stdio:'inherit',shell:false,timeout});
   if(result.error) throw result.error;
   process.exitCode=result.status ?? 1;
