@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add strict JSON configuration, role-based routing and dependency graph preview with cycle detection.
 - Define architecture, product requirements, contributor rules and security boundaries.
 - Record initial architectural decisions.
 - Add validated execution options and deterministic tests.
