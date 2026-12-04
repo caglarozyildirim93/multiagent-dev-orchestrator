@@ -2,12 +2,19 @@ import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
 import type { Agent } from './core.ts';
 import { readFileSync } from 'node:fs';
+import { planWaves } from './tasks.ts';
 import { plan } from './core.ts';
 import { parseOptions } from './options.ts';
 import { spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
- const o=parseOptions(process.argv.slice(2));
+ const argv=process.argv.slice(2);
+ if(argv[0]==='plan-tasks'){
+  if(!argv[1]||!(argv.length===2||(argv.length===4&&argv[2]==='--config'&&argv[3]))) throw new Error('Usage: plan-tasks <tasks.json> [--config <config.json>]');
+  const config=parseConfig(argv[3]?JSON.parse(readFileSync(argv[3],'utf8')):{});
+  console.log(JSON.stringify({mode:'preview',waves:planWaves(JSON.parse(readFileSync(argv[1],'utf8')),config)},null,2));
+ } else {
+ const o=parseOptions(argv);
  const config=parseConfig(o.configPath?JSON.parse(readFileSync(o.configPath,'utf8')):{});
  const agent=o.agent.startsWith('role:')?selectProvider(config,o.agent.slice(5) as Role):o.agent;
  if(!config.providers.includes(agent as Agent)) throw new Error('Provider not enabled: '+agent);
@@ -29,5 +36,6 @@ try {
   const result=spawnSync(command,args,{stdio:'inherit',shell:false,timeout});
   if(result.error) throw result.error;
   process.exitCode=result.status ?? 1;
+ }
  }
 } catch(error){console.error(error instanceof Error ? error.message : String(error));process.exitCode=1;}
