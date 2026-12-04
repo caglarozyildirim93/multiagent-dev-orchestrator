@@ -7,8 +7,8 @@ Status: proposed foundation; the current implementation is a single-agent CLI.
 - Planner: pure task and context transformations; no filesystem or network access.
 - Provider adapters: map normalized requests to provider-specific arguments; never silently elevate permissions.
 - Executor: explicit execution, bounded runtime, structured outcomes.
-- Scheduler core: dependency DAG, cycle detection, bounded concurrency and cooperative cancellation via an injected runner. Real provider execution and workspace isolation remain future work.
-- Future workspace manager: isolated Git worktrees for concurrent writers, explicit merge approval.
+- Scheduler core: dependency DAG, cycle detection, bounded concurrency and cooperative cancellation via an injected runner. Real provider execution and scheduler/workspace integration remain future work.
+- Workspace manager foundation: separate detached worktrees from a pinned committed HEAD, refusing cleanup of changed or newly committed worktrees. Integration and explicit merge review remain future work.
 - Future context engine: relevant file selection, redaction, provenance and measured token budgets.
 - Future persistence: versioned local run records without secrets or raw prompts by default.
 
