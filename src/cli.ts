@@ -4,6 +4,7 @@ import type { Agent } from './core.ts';
 import { readFileSync } from 'node:fs';
 import { saveRunMetadata } from './memory.ts';
 import { selectFileContext } from './file-context.ts';
+import { runParallel } from './parallel.ts';
 import { runPipeline } from './pipeline.ts';
 import { planWaves } from './tasks.ts';
 import { plan } from './core.ts';
@@ -12,7 +13,18 @@ import { spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const argv=process.argv.slice(2);
- if(argv[0]==='preview-context'){
+ if(argv[0]==='run-parallel'){
+  if(!argv[1]||argv[2]!=='--execute'||argv[3]!=='--concurrency'||!/^\d+$/.test(argv[4]??'')||!(argv.length===5||(argv.length===7&&argv[5]==='--config'&&argv[6])))throw new Error('Usage: run-parallel <tasks.json> --execute --concurrency <1..16> [--config <path>]');
+  const config=parseConfig(argv[6]?JSON.parse(readFileSync(argv[6],'utf8')):{});
+  const controller=new AbortController();
+  const interrupt=()=>controller.abort();
+  process.once('SIGINT',interrupt);
+  try{
+   const result=await runParallel(JSON.parse(readFileSync(argv[1],'utf8')),config,process.cwd(),{execute:true,maxConcurrency:Number(argv[4]),signal:controller.signal});
+   console.log(JSON.stringify(result,null,2));
+   if(result.tasks.some(t=>t.status!=='succeeded'))process.exitCode=1;
+  }finally{process.removeListener('SIGINT',interrupt);}
+ } else if(argv[0]==='preview-context'){
   if(argv.length!==3||!argv[1]||!/^\d+$/.test(argv[2]))throw new Error('Usage: preview-context <goal> <character-limit>');
   console.log(JSON.stringify(selectFileContext(process.cwd(),argv[1],Number(argv[2])),null,2));
  } else if(argv[0]==='run-tasks'){
