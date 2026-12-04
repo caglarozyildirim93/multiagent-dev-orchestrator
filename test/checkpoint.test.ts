@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {initialCheckpoint,createCheckpointWriter,inspectCheckpoint} from '../src/checkpoint.ts';
+import {parseConfig} from '../src/config.ts';
+const config=parseConfig({});
+const revision='a'.repeat(40);
+const tasks=[{id:'a',goal:'private goal',role:'implementation'},{id:'b',goal:'review',role:'review',dependsOn:['a']}];
+test('writes private metadata and previews interrupted tasks without replay',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'checkpoint-test-'));
+ try{
+  const initial=initialCheckpoint(tasks,config,revision);
+  const writer=createCheckpointWriter(dir,initial);
+  writer.save([{id:'a',status:'succeeded'},{id:'b',status:'running'}]);
+  assert.ok(!readFileSync(writer.path,'utf8').includes('private goal'));
+  assert.deepEqual(inspectCheckpoint(writer.path,tasks,config,revision),{mode:'recovery-preview',completed:['a'],reviewRequired:['b'],notStarted:[],automaticResume:false});
+  assert.throws(()=>inspectCheckpoint(writer.path,tasks,config,'b'.repeat(40)),/match/);
+  assert.throws(()=>inspectCheckpoint(writer.path,tasks,parseConfig({timeoutMs:100}),revision),/match/);
+  writer.save([{id:'a',status:'failed'},{id:'b',status:'succeeded'}]);
+  assert.throws(()=>inspectCheckpoint(writer.path,tasks,config,revision),/Inconsistent/);
+  writeFileSync(writer.path,'broken');assert.throws(()=>inspectCheckpoint(writer.path,tasks,config,revision));
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
