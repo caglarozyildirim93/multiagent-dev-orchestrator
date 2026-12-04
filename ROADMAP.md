@@ -24,7 +24,8 @@ Status is incremental; a coded module is not production-ready until its acceptan
 | 14 | Recovery | Verified workspace binding and approved resumption |
 | 15 | MCP | SDK transport, discovery, invocation-bound approval, integration tests |
 | 16 | VS Code | Extension Host smoke tests, packaging, execution controls and task monitoring |
-| 17–19 | Ecosystem | Dashboard, SDK, workflow builder |
+| 17 | Dashboard | Read-only HTML snapshot implemented; live controls and telemetry pending |
+| 18–19 | Ecosystem | SDK, workflow builder |
 | 20–23 | Hardening | Usage analytics, permissions, platform checks, benchmarks |
 | 24–26 | Distribution | Installable package, documentation, reviewed release |
 
