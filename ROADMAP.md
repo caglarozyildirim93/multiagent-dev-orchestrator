@@ -29,7 +29,8 @@ Status is incremental; a coded module is not production-ready until its acceptan
 | 19 | Workflow builder | Template expansion and validation implemented; interactive editor and conditional workflows pending |
 | 20 | Usage analytics | Imported token counts and supplied prices implemented; live provider telemetry and dashboard integration pending |
 | 21 | Security | Opt-in reduced child environment and provider authorization; sandboxing, descendant termination, audit and independent security review pending |
-| 22–23 | Hardening | Platform checks, benchmarks |
+| 22 | Platform compatibility | Non-executing installation diagnostics; native launcher compatibility and macOS CI pending |
+| 23 | Benchmarks | Reproducible scheduler and context measurements |
 | 24–26 | Distribution | Installable package, documentation, reviewed release |
 
 No public release before security review, live provider smoke tests and documented limitations.
