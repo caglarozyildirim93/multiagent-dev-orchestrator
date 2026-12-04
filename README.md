@@ -89,6 +89,10 @@ npm start -- dashboard ../run-records ../orchestrator-report.html
 
 Open the resulting HTML file in a browser. The report is read-only and has no HTTP server, scripts, agent execution or remote access. It shows task status, provider, process duration and character totals. At most 200 matching run directories are scanned in name order, then valid records are sorted by date. The output must be a new file; regenerate to another filename for updated data. Keep reports private: task IDs may reveal project details. Token and cost telemetry are not yet available.
 
+## Experimental provider SDK
+
+See [provider descriptor SDK](docs/provider-sdk.md) for registering custom command descriptors and generating preview argument vectors. Custom provider execution and package distribution are not supported yet.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
