@@ -79,6 +79,16 @@ Add `--checkpoint <private-directory>` to `run-tasks` to write local task-state 
 
 See [extension setup](extensions/vscode/README.md) to run the experimental Explorer panel and command palette integration in the Extension Development Host. It previews task graphs and MCP policy using a user-selected trusted checkout and Node executable; no provider execution or Marketplace distribution yet.
 
+## Local dashboard snapshot
+
+Generate a local HTML report from private run metadata created with `--record`:
+
+```sh
+npm start -- dashboard ../run-records ../orchestrator-report.html
+```
+
+Open the resulting HTML file in a browser. The report is read-only and has no HTTP server, scripts, agent execution or remote access. It shows task status, provider, process duration and character totals. At most 200 matching run directories are scanned in name order, then valid records are sorted by date. The output must be a new file; regenerate to another filename for updated data. Keep reports private: task IDs may reveal project details. Token and cost telemetry are not yet available.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
