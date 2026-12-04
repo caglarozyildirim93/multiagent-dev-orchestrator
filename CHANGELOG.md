@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add opt-in independent-task parallel execution with one retained worktree per task, bounded concurrency and integration tests. Reject dependencies until safe patch propagation is implemented.
 - Add revision-bound quality policy with fail-closed required checks, independent review, blocking findings and explicit human approval; deterministic policy tests. Evidence collection and enforcement remain future work.
 - Add provider availability registry with optional expiry and opt-in pre-launch missing-executable failover; record actual provider attempts. No live quota detection or replay of started tasks.
 - Add opt-in tracked-file context preview with bounded reads, sensitive path filtering and within-selection content deduplication. Add explicit CLI metadata recording. No automatic file injection or measured token savings.
