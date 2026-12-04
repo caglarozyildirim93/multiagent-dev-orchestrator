@@ -61,9 +61,15 @@ Add `--failover` to `run-tasks` to allow the next configured provider only after
 
 The development branch includes a library-level quality evaluator. Required tests, independent provider review and human approval must refer to the same exact commit. This evaluator does not authenticate evidence, execute a security scan or enforce GitHub branch rules. No merge is performed. See `docs/adr/0003-quality-evidence.md`.
 
+## Experimental parallel execution
+
+`npm start -- run-parallel tasks.json --execute --concurrency 2 --config orchestrator.example.json`
+
+Only independent tasks (no dependencies) are accepted. Each task receives its own detached worktree from the same committed HEAD. Concurrency is explicitly bounded to 1–16 processes; use a small value to limit simultaneous provider usage. Results include workspace paths for human review. No automatic patch propagation, merging, cleanup or failover in this mode. Use run-tasks for dependent tasks. Worktrees are not security sandboxes.
+
 ## Safety and limitations
 
-Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; parallel provider execution remains planned.
+Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Sequential pipeline execution is experimental; independent-task parallel execution is experimental; dependent parallel integration remains planned.
 
 ## Status
 
