@@ -29,6 +29,8 @@ Status: experimental foundation with a sequential multi-task CLI pipeline.
 
 - Benchmark harness: bounded synthetic planner, context and scheduler measurements with warmup, samples and percentile reporting; no real-provider calls.
 
+- Distribution foundation: TypeScript transpilation with relative import rewriting, private npm manifest with explicit file allowlist and local tarball installation smoke test. No registry publication.
+
 ## Execution contract
 A task has an ID, goal, provider, dependencies, workspace and budget. A run transitions pending -> running -> succeeded/failed/cancelled. A failed dependency blocks downstream tasks. Retry only classified transient failures and never replay side effects without approval.
 
