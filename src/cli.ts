@@ -2,6 +2,7 @@ import { parseConfig, selectProvider } from './config.ts';
 import type { Role } from './config.ts';
 import type { Agent } from './core.ts';
 import { readFileSync } from 'node:fs';
+import {parseMcpServers} from './mcp-policy.ts';
 import {inspectCheckpoint} from './checkpoint.ts';
 import { saveRunMetadata } from './memory.ts';
 import { selectFileContext } from './file-context.ts';
@@ -14,7 +15,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs';
 try {
  const argv=process.argv.slice(2);
- if(argv[0]==='inspect-checkpoint'){
+ if(argv[0]==='preview-mcp'){
+  if(argv.length!==2||!argv[1])throw new Error('Usage: preview-mcp <mcp.json>');
+  const servers=parseMcpServers(JSON.parse(readFileSync(argv[1],'utf8')));
+  console.log(JSON.stringify({mode:'policy-preview',servers:servers.map(s=>({id:s.id,allowedTools:s.allowedTools})),execution:false},null,2));
+ } else if(argv[0]==='inspect-checkpoint'){
   if(!argv[1]||!argv[2]||!(argv.length===3||(argv.length===5&&argv[3]==='--config'&&argv[4])))throw new Error('Usage: inspect-checkpoint <state.json> <tasks.json> [--config <path>]');
   const config=parseConfig(argv[4]?JSON.parse(readFileSync(argv[4],'utf8')):{});
   const revision=execFileSync('git',['rev-parse','--verify','HEAD^{commit}'],{encoding:'utf8',timeout:10000}).trim();
