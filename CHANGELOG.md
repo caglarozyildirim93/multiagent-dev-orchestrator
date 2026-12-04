@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add revision-bound quality policy with fail-closed required checks, independent review, blocking findings and explicit human approval; deterministic policy tests. Evidence collection and enforcement remain future work.
 - Add provider availability registry with optional expiry and opt-in pre-launch missing-executable failover; record actual provider attempts. No live quota detection or replay of started tasks.
 - Add opt-in tracked-file context preview with bounded reads, sensitive path filtering and within-selection content deduplication. Add explicit CLI metadata recording. No automatic file injection or measured token savings.
 - Add budgeted dependency context, best-effort credential masking, character metrics and opt-in local metadata writer with tests. No token savings claim or automatic resumption.
