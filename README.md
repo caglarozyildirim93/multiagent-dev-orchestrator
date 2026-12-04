@@ -19,6 +19,16 @@ npm start -- claude "Review this project"
 
 The default mode prints the proposed command without running it. Add `--execute` to invoke the agent. Optionally add `--context path/to/file` to include up to 4,000 characters of reference context.
 
+## Configuration (development branch)
+
+Copy orchestrator.example.json to a local configuration file and explicitly pass its path:
+
+```sh
+npm start -- role:review "Review this project" --config orchestrator.example.json
+```
+
+Role preferences are ordered, user-configurable choices, not benchmark rankings. Explicit CLI limits override configuration defaults. Provider selection does not detect live quota or automatically retry execution. Configuration cannot enable execution; pass --execute explicitly. Do not use untrusted configuration or context files.
+
 ## Safety and limitations
 
 Review prompts before execution. Do not include credentials or confidential data. Agents inherit the current working directory and their own permissions. This tool is not a sandbox. Context truncation is character-based, not token-based. Actual token savings, provider compatibility and Windows launcher behavior have not yet been validated. Multi-agent pipelines are planned, not implemented.
