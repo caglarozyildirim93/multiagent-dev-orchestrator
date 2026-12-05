@@ -12,3 +12,32 @@ test('unknown prices never become zero-cost entries',()=>{
 test('rejects invalid counts, duplicate IDs and rates',()=>{
  assert.throws(()=>summarizeUsage([a,a],[p]));assert.throws(()=>summarizeUsage([a],[p,p]));assert.throws(()=>summarizeUsage([{...a,inputTokens:-1}],[p]));assert.throws(()=>summarizeUsage([a],[{...p,inputPerMillion:NaN}]));
 });
+
+import {applyCostPolicy} from '../src/cost-routing.ts';
+import {previewReasoningRouting} from '../src/reasoning.ts';
+import {ModelCapabilityRegistry} from '../src/model-capabilities.ts';
+import {parseConfig} from '../src/config.ts';
+import {doctor} from '../src/doctor.ts';
+test('cost policy preserves exclusions and treats unknown prices as unknown',()=>{
+ const candidates=[{provider:'codex' as const,model:'example',available:true,fit:{implementation:1}},{provider:'claude' as const,model:'example',available:true,fit:{implementation:0.5}}];
+ const price={provider:'codex' as const,model:'example',inputPerMillion:2,outputPerMillion:4};
+ const policy={inputTokens:1000000,outputTokens:500000,maxCostUsd:4,pricing:[price]};
+ const result=applyCostPolicy(candidates,policy);
+ assert.equal(result[0].evidence.estimatedCostUsd,4);
+ assert.equal(result[0].candidate.available,true);
+ assert.equal(result[1].evidence.estimatedCostUsd,null);
+ assert.equal(result[1].candidate.available,false);
+ assert.equal(applyCostPolicy(candidates,{...policy,maxCostUsd:3})[0].candidate.available,false);
+ assert.equal(applyCostPolicy(candidates,{...policy,allowUnknownPrice:true})[1].candidate.economy,undefined);
+ assert.equal(applyCostPolicy([{...candidates[0],available:false}],policy)[0].candidate.available,false);
+ assert.throws(()=>applyCostPolicy(candidates,{...policy,inputTokens:-1}),/Invalid/);
+ assert.throws(()=>applyCostPolicy([candidates[0],candidates[0]],policy),/Duplicate/);
+ const config=parseConfig({providers:['codex','claude']});
+ const diagnostics=doctor({PATH:''});
+ diagnostics.providers=diagnostics.providers.map(p=>({...p,status:'found'}));
+ const registry=new ModelCapabilityRegistry(candidates.map(c=>({provider:c.provider,model:c.model,reasoning:['high'],source:'configured'})));
+ const preview=previewReasoningRouting(config,'implementation',candidates,registry,{complexity:'complex',risk:'low'},{},diagnostics,[],undefined,policy);
+ assert.deepEqual(preview.ranked.map(c=>[c.provider,c.reasoning]),[['codex','high']]);
+ const quota={provider:'codex' as const,remaining:0,limit:100,unit:'requests' as const,observedAt:100,source:'observed' as const};
+ assert.equal(previewReasoningRouting(config,'implementation',candidates,registry,{complexity:'complex',risk:'low'},{},diagnostics,[],{snapshots:[quota],now:150,maxAgeMs:100},policy).decision,'no-eligible-model');
+});
