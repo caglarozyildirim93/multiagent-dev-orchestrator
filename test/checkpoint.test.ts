@@ -36,7 +36,7 @@ test('rejects incomplete, duplicate and unknown snapshots without replacing vali
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
-import {createHandoff,verifyHandoff} from '../src/handoff.ts';
+import {createHandoff,verifyHandoff,createHandoffStore,loadHandoff} from '../src/handoff.ts';
 test('handoff requires consent and verifies bounded masked output and identity',()=>{
  const run='a'.repeat(64);
  assert.throws(()=>createHandoff(run,'a','secret=private',100,false),/approval/);
@@ -47,4 +47,21 @@ test('handoff requires consent and verifies bounded masked output and identity',
  assert.throws(()=>verifyHandoff(h,'b'.repeat(64),'a',100),/identity/);
  assert.throws(()=>verifyHandoff(h,run,'a',1),/integrity/);
  assert.equal(createHandoff(run,'a','abcdef',3,true).output,'abc');
+});
+
+test('handoff store reloads masked output and rejects overwrite or corruption',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'handoff-store-'));
+ const run='a'.repeat(64);
+ try{
+  assert.throws(()=>createHandoffStore(dir,run,100,false),/approval/);
+  const store=createHandoffStore(dir,run,100,true);
+  store.save('a','secret=private');
+  assert.equal(loadHandoff(store.folder,run,'a',100),'secret=[REDACTED]');
+  assert.throws(()=>store.save('a','replacement'));
+  assert.equal(loadHandoff(store.folder,run,'a',100),'secret=[REDACTED]');
+  assert.throws(()=>loadHandoff(store.folder,run,'../escape',100),/identity/);
+  assert.throws(()=>loadHandoff(store.folder,run,'missing',100));
+  writeFileSync(join(store.folder,'a.json'),'{}');
+  assert.throws(()=>loadHandoff(store.folder,run,'a',100),/integrity/);
+ }finally{rmSync(dir,{recursive:true,force:true});}
 });
