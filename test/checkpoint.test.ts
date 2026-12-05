@@ -23,3 +23,15 @@ test('writes private metadata and previews interrupted tasks without replay',()=
   writeFileSync(writer.path,'broken');assert.throws(()=>inspectCheckpoint(writer.path,tasks,config,revision));
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('rejects incomplete, duplicate and unknown snapshots without replacing valid state',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'checkpoint-validation-'));
+ try{
+  const writer=createCheckpointWriter(dir,initialCheckpoint(tasks,config,revision));
+  const before=readFileSync(writer.path,'utf8');
+  assert.throws(()=>writer.save([{id:'a',status:'running'}]),/Incomplete/);
+  assert.throws(()=>writer.save([{id:'a',status:'running'},{id:'a',status:'pending'}]),/Invalid/);
+  assert.throws(()=>writer.save([{id:'a',status:'running'},{id:'unknown',status:'pending'}]),/Invalid/);
+  assert.equal(readFileSync(writer.path,'utf8'),before);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
