@@ -90,3 +90,23 @@ test('reasoning policy preserves risk floors and explicit budget caps',()=>{
  assert.equal(previewReasoningRouting(config,'implementation',inventory,registry,{complexity:'complex',risk:'low',maxLevel:'medium'},{},diagnostics).target.blocked,true);
  assert.equal(previewReasoningRouting(config,'implementation',inventory,registry,{complexity:'standard',risk:'low'},{},diagnostics,['codex']).ranked[0].reasoning,'medium');
 });
+
+import {applyQuotaSnapshots} from '../src/quota.ts';
+test('quota policy separates observed limits from estimates and expired evidence',()=>{
+ const candidates=[{provider:'codex' as const,model:'example',available:true,fit:{implementation:1}},{provider:'claude' as const,model:'example',available:true,fit:{implementation:0.5}}];
+ const base={provider:'codex' as const,remaining:0,limit:100,unit:'requests' as const,observedAt:100,resetAt:200,source:'observed' as const};
+ const fresh=applyQuotaSnapshots(candidates,[base],150,100);
+ assert.equal(fresh[0].candidate.quotaExhausted,true);
+ assert.equal(fresh[0].candidate.quota,0);
+ assert.equal(fresh[1].candidate.quota,undefined);
+ const estimated=applyQuotaSnapshots(candidates,[{...base,source:'estimated'}],150,100)[0];
+ assert.equal(estimated.candidate.quotaExhausted,false);
+ assert.equal(estimated.candidate.quota,undefined);
+ assert.equal(estimated.evidence.advisoryFraction,0);
+ const expired=applyQuotaSnapshots(candidates,[base],200,100)[0];
+ assert.equal(expired.candidate.quota,undefined);
+ assert.equal(expired.evidence.stale,1);
+ assert.equal(applyQuotaSnapshots(candidates,[base],150,20)[0].candidate.quotaExhausted,false);
+ assert.throws(()=>applyQuotaSnapshots(candidates,[base,base],150,100),/Duplicate/);
+ assert.throws(()=>applyQuotaSnapshots(candidates,[{...base,remaining:101}],150,100),/Invalid/);
+});
