@@ -35,3 +35,16 @@ test('rejects incomplete, duplicate and unknown snapshots without replacing vali
   assert.equal(readFileSync(writer.path,'utf8'),before);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+import {createHandoff,verifyHandoff} from '../src/handoff.ts';
+test('handoff requires consent and verifies bounded masked output and identity',()=>{
+ const run='a'.repeat(64);
+ assert.throws(()=>createHandoff(run,'a','secret=private',100,false),/approval/);
+ const h=createHandoff(run,'a','secret=private',100,true);
+ assert.equal(verifyHandoff(h,run,'a',100),'secret=[REDACTED]');
+ assert.throws(()=>verifyHandoff({...h,output:'changed'},run,'a',100),/integrity/);
+ assert.throws(()=>verifyHandoff(h,run,'b',100),/identity/);
+ assert.throws(()=>verifyHandoff(h,'b'.repeat(64),'a',100),/identity/);
+ assert.throws(()=>verifyHandoff(h,run,'a',1),/integrity/);
+ assert.equal(createHandoff(run,'a','abcdef',3,true).output,'abc');
+});
