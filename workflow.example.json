@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "parameters": [
+    "feature"
+  ],
+  "tasks": [
+    {
+      "id": "design",
+      "role": "architecture",
+      "goal": "Design {{feature}}"
+    },
+    {
+      "id": "build",
+      "role": "implementation",
+      "goal": "Implement {{feature}}",
+      "dependsOn": [
+        "design"
+      ]
+    },
+    {
+      "id": "review",
+      "role": "review",
+      "goal": "Review {{feature}}",
+      "dependsOn": [
+        "build"
+      ]
+    },
+    {
+      "id": "test",
+      "role": "testing",
+      "goal": "Test {{feature}}",
+      "dependsOn": [
+        "build"
+      ]
+    }
+  ]
+}

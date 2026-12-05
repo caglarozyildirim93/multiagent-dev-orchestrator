@@ -1,0 +1,32 @@
+{
+  "contextLimit": 4000,
+  "timeoutMs": 300000,
+  "providers": [
+    "claude",
+    "codex",
+    "gemini",
+    "opencode"
+  ],
+  "routing": {
+    "architecture": [
+      "claude",
+      "codex"
+    ],
+    "implementation": [
+      "codex",
+      "claude"
+    ],
+    "review": [
+      "claude",
+      "gemini"
+    ],
+    "testing": [
+      "gemini",
+      "codex"
+    ],
+    "documentation": [
+      "opencode",
+      "claude"
+    ]
+  }
+}

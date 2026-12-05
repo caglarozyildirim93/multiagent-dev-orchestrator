@@ -1,0 +1,47 @@
+{
+  "name": "multiagent-dev-orchestrator-preview",
+  "displayName": "MultiAgent Dev Orchestrator Preview",
+  "description": "Preview task routing and MCP policies from a trusted local orchestrator checkout.",
+  "version": "0.0.1",
+  "publisher": "multiagent-dev-orchestrator",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onView:orchestrator.commands"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "orchestrator.previewTasks",
+        "title": "Orchestrator: Preview Task Graph"
+      },
+      {
+        "command": "orchestrator.previewMcp",
+        "title": "Orchestrator: Preview MCP Policy"
+      },
+      {
+        "command": "orchestrator.showOutput",
+        "title": "Orchestrator: Show Output"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "orchestrator.commands",
+          "name": "MultiAgent Orchestrator"
+        }
+      ]
+    }
+  }
+}
