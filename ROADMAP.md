@@ -36,3 +36,7 @@ Status is incremental; a coded module is not production-ready until its acceptan
 | 26 | Release | Candidate checklist added; independent security review, live compatibility evidence and release approval pending |
 
 No public release before security review, live provider smoke tests and documented limitations.
+
+## Recovery and intelligent routing follow-up
+- Sprint 27: checkpoint snapshot validation, retained workspace verification and opt-in handoff record/store foundations implemented. Pipeline binding, durable run identity, approved resume and end-to-end recovery tests remain open.
+- Sprint 28: advisory model ranking and caller-supplied inventory filtering using existing doctor and role policies implemented. Pending: verified provider model catalogs, capability registry, reasoning selection, measured quota/cost/performance, policy-bound adapter compilation and pipeline integration. No new execution path or automatic replay. Require deterministic tests, live opt-in compatibility checks and architecture review before enabling dynamic execution.
