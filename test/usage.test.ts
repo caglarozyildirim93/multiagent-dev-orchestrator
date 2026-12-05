@@ -41,3 +41,25 @@ test('cost policy preserves exclusions and treats unknown prices as unknown',()=
  const quota={provider:'codex' as const,remaining:0,limit:100,unit:'requests' as const,observedAt:100,source:'observed' as const};
  assert.equal(previewReasoningRouting(config,'implementation',candidates,registry,{complexity:'complex',risk:'low'},{},diagnostics,[],{snapshots:[quota],now:150,maxAgeMs:100},policy).decision,'no-eligible-model');
 });
+
+import {applyPerformanceEvidence} from '../src/performance-routing.ts';
+test('adaptive performance uses role-specific fresh evidence and preserves eligibility',()=>{
+ const inventory=[{provider:'codex' as const,model:'example',available:true,fit:{implementation:0.5}},{provider:'claude' as const,model:'example',available:true,fit:{implementation:0.5}}];
+ const sample={id:'a',provider:'codex' as const,model:'example',role:'implementation' as const,observedAt:100,outcome:'passed' as const,durationMs:100};
+ const policy={samples:[sample,{...sample,id:'b',review:'failed' as const},{...sample,id:'c',outcome:'cancelled' as const},{...sample,id:'d',role:'review' as const},{...sample,id:'e',observedAt:1}],now:150,maxAgeMs:100,targetDurationMs:50,minSamples:2};
+ const result=applyPerformanceEvidence('implementation',inventory,policy);
+ assert.equal(result[0].evidence.samples,2);
+ assert.equal(result[0].candidate.success,0.5);
+ assert.equal(result[0].candidate.speed,0.5);
+ assert.equal(result[1].candidate.success,undefined);
+ assert.equal(applyPerformanceEvidence('implementation',inventory,{...policy,minSamples:3})[0].candidate.success,undefined);
+ assert.throws(()=>applyPerformanceEvidence('implementation',inventory,{...policy,samples:[sample,sample]}),/duplicate/);
+ const config=parseConfig({providers:['codex','claude']});
+ const diagnostics=doctor({PATH:''});
+ diagnostics.providers=diagnostics.providers.map(p=>({...p,status:'found'}));
+ const registry=new ModelCapabilityRegistry(inventory.map(c=>({provider:c.provider,model:c.model,reasoning:['high'],source:'configured'})));
+ const preview=previewReasoningRouting(config,'implementation',[{...inventory[0],quotaExhausted:true},inventory[1]],registry,{complexity:'complex',risk:'low'},{},diagnostics,[],undefined,undefined,policy);
+ assert.deepEqual(preview.ranked.map(c=>c.provider),['claude']);
+ assert.equal(preview.performanceEvidence?.[0].samples,2);
+ assert.equal(preview.execution,false);
+});
