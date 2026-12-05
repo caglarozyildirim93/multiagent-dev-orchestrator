@@ -46,3 +46,5 @@ No public release before security review, live provider smoke tests and document
 - Sprint 28 performance follow-up: role-scoped historical outcome and duration scoring integrated into advisory routing. Pending CI confirmation, authenticated telemetry, reasoning-level-specific measurements and execution integration.
 
 - Sprint 28.8: bounded advisory model switching reuses pre-launch failover classification and policy-filtered routing. Regression tests added; CI verification, trusted attempt provenance, provider-specific argument compilation and opt-in pipeline integration remain pending.
+
+- Sprint 28.9: opt-in sequential library pipeline routing and experimental Codex argument compilation implemented with fake-runner integration tests. CI confirmation, live CLI compatibility, other provider mappings, CLI configuration and durable routing evidence remain pending.
