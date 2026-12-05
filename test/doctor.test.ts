@@ -110,3 +110,25 @@ test('quota policy separates observed limits from estimates and expired evidence
  assert.throws(()=>applyQuotaSnapshots(candidates,[base,base],150,100),/Duplicate/);
  assert.throws(()=>applyQuotaSnapshots(candidates,[{...base,remaining:101}],150,100),/Invalid/);
 });
+
+test('quota-aware reasoning routing excludes exhausted models without weakening effort floors',()=>{
+ const config=parseConfig({providers:['codex','claude']});
+ const diagnostics=doctor({PATH:''});
+ diagnostics.providers=diagnostics.providers.map(p=>({...p,status:'found'}));
+ const inventory=[
+  {provider:'codex' as const,model:'example',available:true,fit:{implementation:1}},
+  {provider:'claude' as const,model:'example',available:true,fit:{implementation:0.5}}
+ ];
+ const registry=new ModelCapabilityRegistry(inventory.map(c=>({provider:c.provider,model:c.model,reasoning:['high'],source:'configured'})));
+ const policy={complexity:'complex' as const,risk:'low' as const};
+ const quota={provider:'codex' as const,remaining:0,limit:100,unit:'tokens' as const,observedAt:100,resetAt:200,source:'observed' as const};
+ const preview=previewReasoningRouting(config,'implementation',inventory,registry,policy,{},diagnostics,[],{snapshots:[quota],now:150,maxAgeMs:100});
+ assert.deepEqual(preview.ranked.map(c=>[c.provider,c.reasoning]),[['claude','high']]);
+ assert.equal(preview.quotaEvidence?.[0].exhausted,true);
+ assert.equal(preview.execution,false);
+ const expired=previewReasoningRouting(config,'implementation',inventory,registry,policy,{},diagnostics,[],{snapshots:[quota],now:200,maxAgeMs:100});
+ assert.equal(expired.ranked[0].provider,'codex');
+ assert.equal(expired.quotaEvidence?.[0].stale,1);
+ const blocked=previewReasoningRouting(config,'implementation',inventory,registry,{...policy,maxLevel:'medium'},{},diagnostics,[],{snapshots:[quota],now:150,maxAgeMs:100});
+ assert.equal(blocked.decision,'no-eligible-model');
+});
