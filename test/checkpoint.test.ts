@@ -65,3 +65,20 @@ test('handoff store reloads masked output and rejects overwrite or corruption',(
   assert.throws(()=>loadHandoff(store.folder,run,'a',100),/integrity/);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+import {rankModels} from '../src/model-routing.ts';
+test('model ranking excludes unavailable and exhausted candidates and exposes unknown evidence',()=>{
+ const base={provider:'codex' as const,available:true,fit:{implementation:1}};
+ const ranked=rankModels('implementation',[
+  {...base,model:'unknown'},
+  {...base,model:'measured',success:1,quota:1,economy:1,speed:1},
+  {...base,model:'exhausted',quotaExhausted:true},
+  {...base,model:'offline',available:false}
+ ]);
+ assert.deepEqual(ranked.map(r=>r.model),['measured','unknown']);
+ assert.equal(ranked[0].score,100);
+ assert.equal(ranked[1].score,65);
+ assert.equal(ranked[1].evidenceWeight,30);
+ assert.throws(()=>rankModels('implementation',[{...base,model:'bad',success:2}]),/metric/);
+ assert.throws(()=>rankModels('implementation',[{...base,model:'same'},{...base,model:'same'}]),/Duplicate/);
+});
