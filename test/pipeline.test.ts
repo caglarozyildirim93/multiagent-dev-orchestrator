@@ -67,3 +67,44 @@ test('opt-in failover only after missing executable and records actual provider'
   rmSync(repo,{recursive:true,force:true});
  }
 });
+
+import {ModelCapabilityRegistry} from '../src/model-capabilities.ts';
+import {doctor} from '../src/doctor.ts';
+import {compileModelCommand} from '../src/model-command.ts';
+test('model command compiler uses bounded explicit arguments and rejects unsupported providers',()=>{
+ assert.deepEqual(compileModelCommand({provider:'codex',model:'example',reasoning:'extra-high'},'--goal','',100),['codex','exec','--model','example','-c','model_reasoning_effort="xhigh"','--','--goal']);
+ assert.throws(()=>compileModelCommand({provider:'codex',model:'--unsafe',reasoning:'high'},'goal','',100),/Invalid/);
+ assert.throws(()=>compileModelCommand({provider:'claude',model:'example',reasoning:'high'},'goal','',100),/not supported/);
+});
+test('opt-in pipeline routing enforces model selection and records actual target',async()=>{
+ const repo=mkdtempSync(join(tmpdir(),'model-pipeline-'));
+ const git=(args:string[])=>execFileSync('git',args,{cwd:repo,stdio:'pipe'});
+ const workspaces:string[]=[];
+ try{
+  git(['init']);git(['config','user.name','Test']);git(['config','user.email','test@example.invalid']);
+  writeFileSync(join(repo,'sample.txt'),'base');git(['add','.']);git(['commit','-m','base']);
+  const config=parseConfig({providers:['claude','codex']});
+  const inventory=[{provider:'codex' as const,model:'example',available:true,fit:{implementation:1}}];
+  const registry=new ModelCapabilityRegistry([{provider:'codex',model:'example',reasoning:['high'],source:'configured'}]);
+  const diagnostics=doctor({PATH:''});
+  diagnostics.providers=diagnostics.providers.map(p=>({...p,status:'found'}));
+  const routing={forTask:()=>({inventory,registry,diagnostics,policy:{complexity:'complex' as const,risk:'low' as const}})};
+  const calls:string[][]=[];
+  const result=await runPipeline([task('a')],config,repo,{execute:true,routing,processRunner:async(cmd,args,o):Promise<ProcessResult>=>{
+   calls.push([cmd,...args]);workspaces.push(o.cwd);
+   return {status:'succeeded',exitCode:0,stdout:'',stderr:'',durationMs:1};
+  }});
+  assert.equal(result.tasks[0].status,'succeeded');
+  assert.equal(result.tasks[0].provider,'codex');
+  assert.equal(result.processes[0].model,'example');
+  assert.equal(result.processes[0].reasoning,'high');
+  assert.deepEqual(calls[0],['codex','exec','--model','example','-c','model_reasoning_effort="high"','--','Task a']);
+  const blocked=await runPipeline([task('a')],parseConfig({providers:['claude','codex'],routing:{implementation:['claude']}}),repo,{execute:true,routing,processRunner:async()=>{throw new Error('unexpected execution');}});
+  workspaces.push(blocked.workspace);
+  assert.equal(blocked.tasks[0].status,'failed');
+  assert.equal(blocked.processes.length,0);
+ }finally{
+  for(const w of new Set(workspaces)){git(['worktree','remove','--force','--',w]);rmSync(join(w,'..'),{recursive:true,force:true});}
+  rmSync(repo,{recursive:true,force:true});
+ }
+});
