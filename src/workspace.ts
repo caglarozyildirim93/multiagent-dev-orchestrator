@@ -43,3 +43,18 @@ export class WorkspaceManager {
   this.#closed=true;
  }
 }
+
+/** Read-only identity check for a retained detached worktree in a trusted local
+ * repository. Does not authenticate task outputs or authorize execution.
+ */
+export function verifyRetainedWorkspace(repo:string,workspace:string,baseCommit:string):Workspace {
+ if(!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(baseCommit))throw new Error('Invalid base commit');
+ const root=realpathSync(git(realpathSync(repo),['rev-parse','--show-toplevel']));
+ const path=realpathSync(workspace);
+ if(path===root||realpathSync(git(path,['rev-parse','--show-toplevel']))!==path)throw new Error('Expected separate worktree root');
+ const common=(cwd:string)=>realpathSync(git(cwd,['rev-parse','--path-format=absolute','--git-common-dir']));
+ if(common(root)!==common(path))throw new Error('Workspace repository mismatch');
+ if(git(path,['rev-parse','--verify','HEAD^{commit}'])!==baseCommit)throw new Error('Workspace revision mismatch');
+ if(git(path,['rev-parse','--abbrev-ref','HEAD'])!=='HEAD')throw new Error('Expected detached worktree');
+ return Object.freeze({path,baseCommit,taskId:'pipeline'});
+}
