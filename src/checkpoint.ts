@@ -23,6 +23,13 @@ export function createCheckpointWriter(directory:string,initial:Checkpoint){
  const folder=mkdtempSync(join(root,'checkpoint-'));
  const path=join(folder,'state.json');
  function save(tasks:readonly Pick<TaskResult,'id'|'status'>[]){
+  const expected=new Set(initial.tasks.map(t=>t.id));
+  const seen=new Set<string>();
+  if(tasks.length!==expected.size)throw new Error('Incomplete checkpoint snapshot');
+  for(const task of tasks){
+   if(!expected.has(task.id)||seen.has(task.id)||!states.includes(task.status))throw new Error('Invalid checkpoint snapshot');
+   seen.add(task.id);
+  }
   const state:Checkpoint={...initial,tasks:tasks.map(t=>({id:t.id,status:t.status}))};
   const temporary=join(folder,randomUUID()+'.tmp');
   const fd=openSync(temporary,'wx',0o600);
