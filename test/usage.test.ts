@@ -63,3 +63,26 @@ test('adaptive performance uses role-specific fresh evidence and preserves eligi
  assert.equal(preview.performanceEvidence?.[0].samples,2);
  assert.equal(preview.execution,false);
 });
+
+import {previewModelSwitch} from '../src/model-switching.ts';
+test('model switching only falls back on confirmed pre-launch ENOENT',()=>{
+ const inventory=[{provider:'codex' as const,model:'first',available:true,fit:{implementation:1}},{provider:'codex' as const,model:'second',available:true,fit:{implementation:0.9}},{provider:'claude' as const,model:'third',available:true,fit:{implementation:0.5}}];
+ const config=parseConfig({providers:['codex','claude']});
+ const diagnostics=doctor({PATH:''});
+ diagnostics.providers=diagnostics.providers.map(p=>({...p,status:'found'}));
+ const registry=new ModelCapabilityRegistry(inventory.map(c=>({provider:c.provider,model:c.model,reasoning:['high'],source:'configured'})));
+ const preview=previewReasoningRouting(config,'implementation',inventory,registry,{complexity:'complex',risk:'low'},{},diagnostics);
+ const attempt={provider:'codex' as const,model:'first',status:'spawn_error',launchErrorCode:'ENOENT'};
+ assert.equal(previewModelSwitch(preview).target?.model,'first');
+ assert.equal(previewModelSwitch(preview,[attempt],true).target?.model,'third');
+ assert.equal(previewModelSwitch(preview,[attempt]).decision,'failover-disabled');
+ assert.equal(previewModelSwitch(preview,[attempt],true,1).decision,'attempt-limit');
+ for(const status of ['failed','timeout','cancelled','output_limit','unknown']){
+  assert.equal(previewModelSwitch(preview,[{...attempt,status}],true).decision,'review-required');
+ }
+ assert.equal(previewModelSwitch(preview,[{...attempt,launchErrorCode:'EACCES'}],true).decision,'review-required');
+ assert.equal(previewModelSwitch(preview,[{...attempt,status:'succeeded'}],true).decision,'completed');
+ assert.equal(previewModelSwitch({...preview,ranked:[]}).decision,'no-eligible-model');
+ assert.equal(previewModelSwitch(preview,[attempt],true).execution,false);
+ assert.throws(()=>previewModelSwitch(preview,[],true,0),/budget/);
+});
