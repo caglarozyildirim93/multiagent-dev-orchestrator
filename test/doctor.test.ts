@@ -65,3 +65,28 @@ test('capability requirements exclude unknown and insufficient candidates before
  assert.throws(()=>new ModelCapabilityRegistry([{...record,reasoning:['unverified']}]),/reasoning/);
  assert.throws(()=>new ModelCapabilityRegistry([{...record,args:['--unsafe']}]),/Unknown/);
 });
+
+import {reasoningTarget,previewReasoningRouting} from '../src/reasoning.ts';
+test('reasoning policy preserves risk floors and explicit budget caps',()=>{
+ assert.equal(reasoningTarget('documentation',{complexity:'simple',risk:'low'}).minimum,'low');
+ assert.equal(reasoningTarget('review',{complexity:'simple',risk:'low'}).minimum,'medium');
+ assert.equal(reasoningTarget('implementation',{complexity:'simple',risk:'critical'}).minimum,'extra-high');
+ assert.equal(reasoningTarget('implementation',{complexity:'complex',risk:'low',maxLevel:'medium'}).blocked,true);
+ const config=parseConfig({providers:['codex','claude']});
+ const diagnostics=doctor({PATH:''});
+ diagnostics.providers=diagnostics.providers.map(p=>({...p,status:'found'}));
+ const inventory=[
+  {provider:'codex' as const,model:'example',available:true,fit:{implementation:1}},
+  {provider:'claude' as const,model:'example',available:true,fit:{implementation:0.5}}
+ ];
+ const registry=new ModelCapabilityRegistry([
+  {provider:'codex',model:'example',reasoning:['low','medium'],source:'configured'},
+  {provider:'claude',model:'example',reasoning:['medium','extra-high'],source:'configured'}
+ ]);
+ const preview=previewReasoningRouting(config,'implementation',inventory,registry,{complexity:'complex',risk:'low'},{},diagnostics);
+ assert.deepEqual(preview.ranked.map(r=>[r.provider,r.reasoning]),[['claude','extra-high']]);
+ assert.equal(preview.execution,false);
+ assert.equal(previewReasoningRouting(config,'implementation',inventory,registry,{complexity:'complex',risk:'low',maxLevel:'high'},{},diagnostics).decision,'no-eligible-model');
+ assert.equal(previewReasoningRouting(config,'implementation',inventory,registry,{complexity:'complex',risk:'low',maxLevel:'medium'},{},diagnostics).target.blocked,true);
+ assert.equal(previewReasoningRouting(config,'implementation',inventory,registry,{complexity:'standard',risk:'low'},{},diagnostics,['codex']).ranked[0].reasoning,'medium');
+});
