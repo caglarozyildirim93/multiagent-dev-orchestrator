@@ -38,3 +38,7 @@ A task has an ID, goal, provider, dependencies, workspace and budget. A run tran
 A pure revision-bound quality policy checks required test evidence, independent provider review, zero blocking findings and explicit human approval. Evidence authentication, actual review execution and branch protection are not implemented. See ADR 0003.
 
 Unit tests, fake-provider integration tests, OS matrix, real-provider opt-in smoke tests and independent review. No claim of token savings without baseline measurements.
+
+## Model routing and recovery integration boundaries
+- Model routing is advisory: pure ranking consumes caller-supplied normalized evidence; unknown metrics use neutral priors and are labeled. Discovery composes existing doctor launcher diagnostics, configured role/provider allowlists and explicit availability exclusions. Launcher detection does not establish authentication or model entitlement. Live catalog discovery, capability validation, model-specific argument compilation and execution integration remain pending. Preserve explicit authorization and pre-launch-only failover; no automatic replay after execution begins.
+- Handoff persistence foundation: explicit opt-in, bounded masked immutable local records with SHA-256 corruption detection, not authentication or encryption. Trusted local filesystem only. Workspace verification is read-only; pipeline persistence, binding handoff references to checkpoint identity and approved resume remain pending. Default metadata remains output-free.
