@@ -44,3 +44,5 @@ No public release before security review, live provider smoke tests and document
 - Sprint 28 quota and cost follow-up: caller-supplied time-bounded quota evidence and estimated per-task cost caps are integrated into advisory reasoning routing. Pending: CI verification for this branch, authenticated live telemetry, aggregate run budgets, adaptive performance evidence and provider execution integration.
 
 - Sprint 28 performance follow-up: role-scoped historical outcome and duration scoring integrated into advisory routing. Pending CI confirmation, authenticated telemetry, reasoning-level-specific measurements and execution integration.
+
+- Sprint 28.8: bounded advisory model switching reuses pre-launch failover classification and policy-filtered routing. Regression tests added; CI verification, trusted attempt provenance, provider-specific argument compilation and opt-in pipeline integration remain pending.
