@@ -15,7 +15,7 @@ export class WorkspaceManager {
  readonly #owned=new Map<string,Workspace>();
  #closed=false;
  constructor(repo:string){
-  this.#repo=realpathSync(git(realpathSync(repo),['rev-parse','--show-toplevel']));
+  this.#repo=realpathSync.native(git(realpathSync.native(repo),['rev-parse','--show-toplevel']));
   this.#base=git(this.#repo,['rev-parse','--verify','HEAD^{commit}']);
   this.#root=mkdtempSync(join(tmpdir(),'orchestrator-'));
  }
@@ -49,10 +49,10 @@ export class WorkspaceManager {
  */
 export function verifyRetainedWorkspace(repo:string,workspace:string,baseCommit:string):Workspace {
  if(!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(baseCommit))throw new Error('Invalid base commit');
- const root=realpathSync(git(realpathSync(repo),['rev-parse','--show-toplevel']));
- const path=realpathSync(workspace);
- if(path===root||realpathSync(git(path,['rev-parse','--show-toplevel']))!==path)throw new Error('Expected separate worktree root');
- const common=(cwd:string)=>realpathSync(git(cwd,['rev-parse','--path-format=absolute','--git-common-dir']));
+ const root=realpathSync.native(git(realpathSync.native(repo),['rev-parse','--show-toplevel']));
+ const path=realpathSync.native(workspace);
+ if(path===root||realpathSync.native(git(path,['rev-parse','--show-toplevel']))!==path)throw new Error('Expected separate worktree root');
+ const common=(cwd:string)=>realpathSync.native(git(cwd,['rev-parse','--path-format=absolute','--git-common-dir']));
  if(common(root)!==common(path))throw new Error('Workspace repository mismatch');
  if(git(path,['rev-parse','--verify','HEAD^{commit}'])!==baseCommit)throw new Error('Workspace revision mismatch');
  if(git(path,['rev-parse','--abbrev-ref','HEAD'])!=='HEAD')throw new Error('Expected detached worktree');
