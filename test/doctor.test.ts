@@ -40,3 +40,28 @@ test('model discovery composes launcher and role policy without executing provid
  assert.deepEqual(previewModelDiscovery(config,'review',inventory,diagnostics,['claude']).ranked,[]);
  assert.deepEqual(previewModelDiscovery(config,'review',inventory,doctor({PATH:''})).ranked,[]);
 });
+
+import {ModelCapabilityRegistry} from '../src/model-capabilities.ts';
+test('capability requirements exclude unknown and insufficient candidates before ranking',()=>{
+ const config=parseConfig({providers:['codex','claude']});
+ const diagnostics=doctor({PATH:''});
+ diagnostics.providers=diagnostics.providers.map(p=>({...p,status:'found'}));
+ const inventory=[
+  {provider:'codex' as const,model:'example',available:true,fit:{review:0.4}},
+  {provider:'claude' as const,model:'example',available:true,fit:{review:1}},
+  {provider:'codex' as const,model:'unknown',available:true,fit:{review:1}}
+ ];
+ const record={provider:'codex',model:'example',contextTokens:10000,reasoning:['medium','high'],toolCalling:true,source:'configured'};
+ const registry=new ModelCapabilityRegistry([record,{provider:'claude',model:'example',contextTokens:5000,source:'configured'}]);
+ const requirements={minContextTokens:8000,reasoning:'high' as const,toolCalling:true};
+ const ranked=previewModelDiscovery(config,'review',inventory,diagnostics,[],{registry,requirements}).ranked;
+ assert.deepEqual(ranked.map(r=>r.provider+':'+r.model),['codex:example']);
+ assert.equal(registry.matches('codex','example',{structuredOutput:true}),false);
+ assert.equal(registry.matches('codex','example',{minContextTokens:10001}),false);
+ assert.equal(Object.isFrozen(registry.get('codex','example')?.reasoning),true);
+ assert.throws(()=>new ModelCapabilityRegistry([record,record]),/Duplicate/);
+ assert.throws(()=>new ModelCapabilityRegistry([{...record,model:'--flag'}]),/identity/);
+ assert.throws(()=>new ModelCapabilityRegistry([{...record,contextTokens:0}]),/capacity/);
+ assert.throws(()=>new ModelCapabilityRegistry([{...record,reasoning:['unverified']}]),/reasoning/);
+ assert.throws(()=>new ModelCapabilityRegistry([{...record,args:['--unsafe']}]),/Unknown/);
+});
