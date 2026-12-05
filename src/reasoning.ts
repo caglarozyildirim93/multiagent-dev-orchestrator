@@ -6,6 +6,8 @@ import type {Agent} from './core.ts';
 import type {ModelCandidate} from './model-routing.ts';
 import {previewModelDiscovery} from './model-discovery.ts';
 import type {doctor} from './doctor.ts';
+import {applyQuotaSnapshots} from './quota.ts';
+import type {QuotaSnapshot} from './quota.ts';
 
 export type ReasoningPolicy=Readonly<{complexity:'simple'|'standard'|'complex';risk:'low'|'normal'|'high'|'critical';maxLevel?:ReasoningLevel}>;
 export function reasoningTarget(role:Role,policy:ReasoningPolicy){
@@ -23,13 +25,15 @@ export function reasoningTarget(role:Role,policy:ReasoningPolicy){
  * at or above the policy floor. Never reduces the floor or exceeds the cap.
  * Complexity and risk are supplied by the caller, not inferred from prompts.
  */
-export function previewReasoningRouting(config:Config,role:Role,inventory:readonly ModelCandidate[],registry:ModelCapabilityRegistry,policy:ReasoningPolicy,requirements:Omit<ModelRequirements,'reasoning'>={},diagnostics?:ReturnType<typeof doctor>,unavailable:readonly Agent[]=[]){
+export function previewReasoningRouting(config:Config,role:Role,inventory:readonly ModelCandidate[],registry:ModelCapabilityRegistry,policy:ReasoningPolicy,requirements:Omit<ModelRequirements,'reasoning'>={},diagnostics?:ReturnType<typeof doctor>,unavailable:readonly Agent[]=[],quotaPolicy?:{snapshots:readonly QuotaSnapshot[];now:number;maxAgeMs:number}){
  const target=reasoningTarget(role,policy);
- const preview=previewModelDiscovery(config,role,inventory,diagnostics,unavailable,{registry,requirements});
+ if(inventory.length>512)throw new Error('Model inventory too large');
+ const quotaEvaluation=quotaPolicy?applyQuotaSnapshots(inventory,quotaPolicy.snapshots,quotaPolicy.now,quotaPolicy.maxAgeMs):undefined;
+ const preview=previewModelDiscovery(config,role,quotaEvaluation?.map(q=>q.candidate)??inventory,diagnostics,unavailable,{registry,requirements});
  const ranked=target.blocked?[]:preview.ranked.flatMap(candidate=>{
   const supported=registry.get(candidate.provider,candidate.model)?.reasoning;
   const reasoning=reasoningLevels.find((level,index)=>index>=reasoningLevels.indexOf(target.minimum)&&index<=reasoningLevels.indexOf(target.maximum)&&supported?.includes(level));
   return reasoning===undefined?[]:[{...candidate,reasoning}];
  });
- return {...preview,target,ranked,decision:ranked.length?'recommended' as const:'no-eligible-model' as const};
+ return {...preview,target,ranked,quotaEvidence:quotaEvaluation?.map(q=>({provider:q.candidate.provider,model:q.candidate.model,...q.evidence,exhausted:q.candidate.quotaExhausted})),decision:ranked.length?'recommended' as const:'no-eligible-model' as const};
 }
