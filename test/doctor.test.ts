@@ -23,3 +23,20 @@ test('Windows batch wrappers are reported as unsupported',()=>{
 test('doctor never claims authentication or execution',()=>{
  const r=doctor({PATH:''});assert.equal(r.execution,false);assert.equal(r.authenticationChecked,false);assert.equal(r.providers.length,4);
 });
+
+import {previewModelDiscovery} from '../src/model-discovery.ts';
+import {parseConfig} from '../src/config.ts';
+test('model discovery composes launcher and role policy without executing providers',()=>{
+ const config=parseConfig({providers:['codex','claude','gemini'],routing:{review:['claude','gemini']}});
+ const diagnostics=doctor({PATH:''});
+ diagnostics.providers=diagnostics.providers.map(p=>({...p,status:p.id==='gemini'?'unsupported_wrapper':'found'}));
+ const inventory=(['codex','claude','gemini','opencode'] as const).map(provider=>({provider,model:'example',available:true,fit:{review:1}}));
+ const preview=previewModelDiscovery(config,'review',inventory,diagnostics);
+ assert.deepEqual(preview.ranked.map(p=>p.provider),['claude']);
+ assert.equal(preview.execution,false);
+ assert.equal(preview.authenticationChecked,false);
+ assert.equal(preview.entitlementChecked,false);
+ assert.equal(preview.source,'caller-supplied');
+ assert.deepEqual(previewModelDiscovery(config,'review',inventory,diagnostics,['claude']).ranked,[]);
+ assert.deepEqual(previewModelDiscovery(config,'review',inventory,doctor({PATH:''})).ranked,[]);
+});
